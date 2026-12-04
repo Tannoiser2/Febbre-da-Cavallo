@@ -77,7 +77,7 @@ rientra Disattivo al turno successivo dei cavalli. Nella sala d'attesa si scegli
 
 ## La versione con le carte
 
-Nella sala d'attesa, **Token o carte**. Con le carte (32 carte del film, in `assets/carte`):
+Nella sala d'attesa, **Carte o token**: si parte con le carte (predefinite); i token sono l'opzione. Con le carte (32 carte del film, in `assets/carte`):
 - la pista si compone **a ogni corsa** con i pezzi: rettilineo (3 corsie, 3 file), strettoia (la corsia interna è
   siepe: 2 corsie), curve da 45 gradi (caselle 1, 1, 2), 90 (1, 2, 3) e 180 (2, 3, 4); le due testate escono a
   caso (180, 90+90, 90+45+45, 45+90+45, quattro da 45) e c'è una strettoia per lato. Pista corta, media o lunga =

@@ -52,7 +52,7 @@ var sacchetto_box: Control
 var sacchetto_righe := {}
 var mazzo_box: Control
 var mazzo_bottoni := []
-var _versione := "token"
+var _versione := "carte"
 var sala_togli: Button
 var _sacchetto_testo := ""
 var _mazzo_testo := ""
@@ -868,9 +868,9 @@ func _crea_sala() -> void:
 	dx.add_child(sala_giocatori)
 	dx.add_child(HSeparator.new())
 	dx.add_child(etichetta("REGOLE DELLA CASA", f_titolo, 34, ROSSO))
-	_opzione(dx, "versione", "Token o carte", [["token", "token"], ["carte", "carte"]], "token")
+	_opzione(dx, "versione", "Carte o token", [["carte", "carte"], ["token", "token"]], "carte")
 	_opzione(dx, "pista", "Pista", [["corta", 2], ["media", 4], ["lunga", 6]], 4)
-	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 15.0)
+	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
 	_opzione(dx, "corsa_dado", "Corsa al dado", [["sì", true], ["no", false]], true)
 	_opzione(dx, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
 	_opzione(dx, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)

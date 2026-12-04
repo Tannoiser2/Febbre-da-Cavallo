@@ -53,8 +53,7 @@ func _init() -> void:
 		m.cfg["rettilinei"] = [2, 4, 6][i % 3]
 		m.cfg["token_sempre"] = i % 2 == 0
 		m.cfg["cattiva"] = i % 4 < 2
-		if i % 3 == 1:
-			m.cfg["versione"] = "carte"
+		m.cfg["versione"] = "carte" if i % 3 == 1 else "token"
 		if i % 5 == 0:
 			m.cfg["sacchetto"] = {"piu3": 4, "indietro": 4, "tre": 3, "azzoppato": 3, "allarme": 0}
 		m.v = VistaVuota.new()

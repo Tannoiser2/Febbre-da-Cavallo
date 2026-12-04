@@ -16,12 +16,12 @@ var io = null
 # impostazioni della casa
 var cfg := {
 	"rettilinei": 4,        # 2 = corta, 4 = media, 6 = lunga
-	"posta": 15.0,          # euro a testa per corsa
+	"posta": 10.0,          # euro a testa per corsa (15 con i token)
 	"token_sempre": false,  # (non più nel menu) true: i token sulla pista scattano anche senza pallino verde
 	"corsa_dado": true,     # a volte più dadi e corsa a prenderli
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
-	"versione": "token",    # "token" oppure "carte" (versione con il mazzo di carte)
+	"versione": "carte",    # "carte" (predefinita) oppure "token"
 }
 
 # stato
@@ -54,7 +54,7 @@ var cella_scelta := -99      # dal telefono: cavallo e casella scelti insieme to
 var in_mano := 0            # token pescato non ancora rimesso a posto (per i controlli dei test)
 
 func _init() -> void:
-	pista = Pista.new(cfg["rettilinei"])
+	pista = nuova_pista()
 	for i in 8:
 		cavalli.append({"id": i, "cella": Pista.PARTENZA, "attivo": true, "zoppo": false, "cella_zoppo": -1})
 
