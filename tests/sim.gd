@@ -55,6 +55,7 @@ func _init() -> void:
 		m.cfg["cattiva"] = i % 4 < 2
 		m.cfg["versione"] = "carte" if i % 3 == 1 else "token"
 		m.cfg["libera"] = i % 5 == 2
+		m.cfg["quiz"] = i % 2 == 1
 		m.cfg["posta"] = 10.0
 		if i % 5 == 0:
 			m.cfg["sacchetto"] = {"piu3": 4, "indietro": 4, "tre": 3, "azzoppato": 3, "allarme": 0}
@@ -67,6 +68,7 @@ func _init() -> void:
 			m.aggiungi_giocatore("g%d" % g, "Gioc%d" % g, true)
 		m.cambiato.connect(func(): _controlla(m))
 		await m.gioca_corsa()
+		_quiz += m.quiz_usati.size()
 		if m.vincitore < 0:
 			errori += 1
 			print("corsa %d senza vincitore" % i)
@@ -111,9 +113,11 @@ func _init() -> void:
 			print("rettilinei %d: turni medi %.1f (min %d, max %d)" % [r, float(s) / l.size(), l.min(), l.max()])
 	print("vittorie per cavallo: ", vinc)
 	print("carte giocate: ", _carte)
+	print("domande del quiz uscite: %d" % _quiz)
 	print("ERRORI: %d" % (errori + _err))
 	quit(1 if errori + _err else 0)
 
+var _quiz := 0
 var _err := 0
 var _carte := 0
 func _controlla(m: Motore) -> void:

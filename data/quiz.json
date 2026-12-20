@@ -1,0 +1,3230 @@
+[
+{
+"id": 0,
+"c": "film",
+"l": 1,
+"d": "In che anno è uscito Febbre da cavallo?",
+"r": [
+"1976",
+"1972",
+"1980",
+"1969"
+]
+},
+{
+"id": 1,
+"c": "film",
+"l": 1,
+"d": "Chi ha diretto Febbre da cavallo?",
+"r": [
+"Steno",
+"Mario Monicelli",
+"Dino Risi",
+"Sergio Corbucci"
+]
+},
+{
+"id": 2,
+"c": "film",
+"l": 2,
+"d": "Qual era il vero nome del regista Steno?",
+"r": [
+"Stefano Vanzina",
+"Stefano Vanzetti",
+"Steno Valeri",
+"Stefano Vitali"
+]
+},
+{
+"id": 3,
+"c": "film",
+"l": 1,
+"d": "Chi interpreta Mandrake?",
+"r": [
+"Gigi Proietti",
+"Enrico Montesano",
+"Nino Manfredi",
+"Alberto Sordi"
+]
+},
+{
+"id": 4,
+"c": "film",
+"l": 1,
+"d": "Chi interpreta Er Pomata?",
+"r": [
+"Enrico Montesano",
+"Gigi Proietti",
+"Carlo Verdone",
+"Renato Pozzetto"
+]
+},
+{
+"id": 5,
+"c": "film",
+"l": 2,
+"d": "Come si chiama davvero Mandrake?",
+"r": [
+"Bruno Fioretti",
+"Bruno Fiorentini",
+"Mario Fioretti",
+"Bruno Ferretti"
+]
+},
+{
+"id": 6,
+"c": "film",
+"l": 3,
+"d": "Qual è il cognome di Felice, il terzo amico?",
+"r": [
+"Roversi",
+"Rinaldi",
+"De Marchis",
+"Pellegrini"
+]
+},
+{
+"id": 7,
+"c": "film",
+"l": 1,
+"d": "Chi è il terzo amico di Mandrake e Pomata?",
+"r": [
+"Felice",
+"Otello",
+"Stelvio",
+"Spartaco"
+]
+},
+{
+"id": 8,
+"c": "film",
+"l": 2,
+"d": "Chi interpreta Felice?",
+"r": [
+"Francesco De Rosa",
+"Ennio Antonelli",
+"Mario Carotenuto",
+"Adolfo Celi"
+]
+},
+{
+"id": 9,
+"c": "film",
+"l": 2,
+"d": "Chi interpreta Gabriella?",
+"r": [
+"Catherine Spaak",
+"Edwige Fenech",
+"Laura Antonelli",
+"Ornella Muti"
+]
+},
+{
+"id": 10,
+"c": "film",
+"l": 2,
+"d": "Chi interpreta l'avvocato De Marchis?",
+"r": [
+"Mario Carotenuto",
+"Adolfo Celi",
+"Gigi Ballista",
+"Renzo Ozzano"
+]
+},
+{
+"id": 11,
+"c": "film",
+"l": 2,
+"d": "Chi interpreta il giudice?",
+"r": [
+"Adolfo Celi",
+"Mario Carotenuto",
+"Vittorio Gassman",
+"Ugo Tognazzi"
+]
+},
+{
+"id": 12,
+"c": "film",
+"l": 2,
+"d": "Qual è il vero nome di Manzotin?",
+"r": [
+"Otello Rinaldi",
+"Otello Roversi",
+"Spartaco Rinaldi",
+"Stelvio Mazza"
+]
+},
+{
+"id": 13,
+"c": "film",
+"l": 2,
+"d": "Che mestiere fa Manzotin?",
+"r": [
+"Il macellaio",
+"Il fornaio",
+"Il barista",
+"Il tassista"
+]
+},
+{
+"id": 14,
+"c": "film",
+"l": 3,
+"d": "Chi interpreta Manzotin?",
+"r": [
+"Ennio Antonelli",
+"Francesco De Rosa",
+"Giuseppe Castellano",
+"Fernando Cerulli"
+]
+},
+{
+"id": 15,
+"c": "film",
+"l": 1,
+"d": "Chi è Giuliana per Er Pomata?",
+"r": [
+"La sorella",
+"La fidanzata",
+"La cugina",
+"La zia"
+]
+},
+{
+"id": 16,
+"c": "film",
+"l": 3,
+"d": "Chi interpreta Giuliana, la sorella di Pomata?",
+"r": [
+"Marina Confalone",
+"Nikki Gentile",
+"Catherine Spaak",
+"Mariangela Melato"
+]
+},
+{
+"id": 17,
+"c": "film",
+"l": 2,
+"d": "Con quale soprannome viene presa in giro Giuliana?",
+"r": [
+"Tornado, il vento che uccide",
+"Uragano, la furia",
+"Scirocco",
+"Bora, la tempesta"
+]
+},
+{
+"id": 18,
+"c": "film",
+"l": 1,
+"d": "Perché Giuliana è chiamata Tornado?",
+"r": [
+"Per l'alito",
+"Perché corre veloce",
+"Perché urla sempre",
+"Perché balla male"
+]
+},
+{
+"id": 19,
+"c": "film",
+"l": 3,
+"d": "Chi interpreta Mafalda?",
+"r": [
+"Nikki Gentile",
+"Marina Confalone",
+"Catherine Spaak",
+"Edwige Fenech"
+]
+},
+{
+"id": 20,
+"c": "film",
+"l": 3,
+"d": "Che lavoro fa Stelvio Mazza nel film?",
+"r": [
+"Il driver",
+"Il giudice",
+"Il cartomante",
+"Il macellaio"
+]
+},
+{
+"id": 21,
+"c": "film",
+"l": 2,
+"d": "Da cosa viene il soprannome Er Pomata?",
+"r": [
+"Dalla brillantina",
+"Da una crema per le mani",
+"Dal sugo di pomodoro",
+"Da un cavallo"
+]
+},
+{
+"id": 22,
+"c": "film",
+"l": 2,
+"d": "Da cosa viene il soprannome Mandrake?",
+"r": [
+"Da un fumetto",
+"Da un cavallo",
+"Da una canzone",
+"Da un cocktail"
+]
+},
+{
+"id": 23,
+"c": "film",
+"l": 1,
+"d": "Mandrake il mago, da cui viene il soprannome, è...",
+"r": [
+"Un fumetto",
+"Un film muto",
+"Un mago del circo",
+"Un cavallo famoso"
+]
+},
+{
+"id": 24,
+"c": "film",
+"l": 2,
+"d": "Come si chiama Er Ventresca?",
+"r": [
+"Spartaco",
+"Otello",
+"Stelvio",
+"Armando"
+]
+},
+{
+"id": 25,
+"c": "film",
+"l": 2,
+"d": "Chi è Er Ventresca per Pomata?",
+"r": [
+"Un creditore",
+"Lo zio",
+"Il cognato",
+"Il fantino"
+]
+},
+{
+"id": 26,
+"c": "film",
+"l": 2,
+"d": "Come si definisce Er Pomata, che conosce tutti i cavalli?",
+"r": [
+"Computer equino",
+"Cervello ippico",
+"Enciclopedia del trotto",
+"Professore di cavalli"
+]
+},
+{
+"id": 27,
+"c": "film",
+"l": 2,
+"d": "Di chi è il cavallo Soldatino?",
+"r": [
+"Dell'avvocato De Marchis",
+"Del conte Dallara",
+"Del giudice",
+"Di Manzotin"
+]
+},
+{
+"id": 28,
+"c": "film",
+"l": 3,
+"d": "Di chi è la cavalla Bernadette?",
+"r": [
+"Del conte Dallara",
+"Dell'avvocato De Marchis",
+"Del giudice",
+"Di Gabriella"
+]
+},
+{
+"id": 29,
+"c": "film",
+"l": 1,
+"d": "Bernadette nel film è...",
+"r": [
+"Una cavalla",
+"La nonna di Pomata",
+"Una cartomante",
+"La moglie del giudice"
+]
+},
+{
+"id": 30,
+"c": "film",
+"l": 2,
+"d": "Dove perde Can Can contro Mambo?",
+"r": [
+"Ad Agnano",
+"A Tor di Valle",
+"A San Siro",
+"A Cesena"
+]
+},
+{
+"id": 31,
+"c": "film",
+"l": 3,
+"d": "Quale cavallo batte Can Can ad Agnano?",
+"r": [
+"Mambo",
+"Bernadette",
+"Soldatino",
+"King"
+]
+},
+{
+"id": 32,
+"c": "film",
+"l": 1,
+"d": "In quale città si trova l'ippodromo di Agnano?",
+"r": [
+"Napoli",
+"Roma",
+"Milano",
+"Palermo"
+]
+},
+{
+"id": 33,
+"c": "film",
+"l": 2,
+"d": "Quali cavalli compongono la Tris vincente indicata dalle carte?",
+"r": [
+"Soldatino, King e D'Artagnan",
+"Bernadette, Mambo e Can Can",
+"King, Mambo e Uragano",
+"Soldatino, Can Can e Apocalisse"
+]
+},
+{
+"id": 34,
+"c": "film",
+"l": 2,
+"d": "In quale ippodromo si corre la Tris vinta da Soldatino, King e D'Artagnan?",
+"r": [
+"Cesena",
+"Agnano",
+"Tor di Valle",
+"San Siro"
+]
+},
+{
+"id": 35,
+"c": "film",
+"l": 3,
+"d": "Quale cavallo era il superfavorito a Cesena, scartato da Mandrake?",
+"r": [
+"Antonello da Messina",
+"Bernadette",
+"Mon Amour",
+"Mambo"
+]
+},
+{
+"id": 36,
+"c": "film",
+"l": 1,
+"d": "Chi consiglia a Gabriella la Tris giusta?",
+"r": [
+"Una cartomante",
+"Il giudice",
+"Er Pomata",
+"Un fantino"
+]
+},
+{
+"id": 37,
+"c": "film",
+"l": 2,
+"d": "Come nasconde Mandrake la vincita della Tris a Gabriella?",
+"r": [
+"Le mostra una giocata falsa",
+"Dice di aver perso il biglietto",
+"Nasconde i soldi nel materasso",
+"Le regala una pelliccia"
+]
+},
+{
+"id": 38,
+"c": "film",
+"l": 2,
+"d": "Pomata finge la morte di chi per sfuggire ai creditori?",
+"r": [
+"Della nonna",
+"Della sorella",
+"Del cavallo",
+"Dello zio"
+]
+},
+{
+"id": 39,
+"c": "film",
+"l": 2,
+"d": "Come si chiama la corsa importante del finale?",
+"r": [
+"Gran Premio degli Assi",
+"Gran Premio di Roma",
+"Derby del Trotto",
+"Premio Lotteria"
+]
+},
+{
+"id": 40,
+"c": "film",
+"l": 1,
+"d": "In quale ippodromo romano sono girate le scene di corsa?",
+"r": [
+"Tor di Valle",
+"Capannelle",
+"San Siro",
+"Agnano"
+]
+},
+{
+"id": 41,
+"c": "film",
+"l": 3,
+"d": "Come si chiama il driver rapito da Pomata?",
+"r": [
+"Jean-Louis Rossini",
+"Stelvio Mazza",
+"Ciccolini",
+"Jean-Paul Dallara"
+]
+},
+{
+"id": 42,
+"c": "film",
+"l": 2,
+"d": "Per rapire il driver, Pomata si finge...",
+"r": [
+"Commissario",
+"Prete",
+"Medico",
+"Giornalista"
+]
+},
+{
+"id": 43,
+"c": "film",
+"l": 3,
+"d": "Chi trattiene il driver rapito?",
+"r": [
+"Mafalda",
+"Giuliana",
+"Gabriella",
+"La nonna"
+]
+},
+{
+"id": 44,
+"c": "film",
+"l": 2,
+"d": "Chi guida Soldatino al Gran Premio dopo il rifiuto di Stelvio Mazza?",
+"r": [
+"Er Pomata",
+"Mandrake",
+"Felice",
+"Manzotin"
+]
+},
+{
+"id": 45,
+"c": "film",
+"l": 2,
+"d": "Quale cavalla doveva far perdere Mandrake al Gran Premio?",
+"r": [
+"Bernadette",
+"Can Can",
+"Mambo",
+"Mon Amour"
+]
+},
+{
+"id": 46,
+"c": "film",
+"l": 2,
+"d": "Chi vince il Gran Premio degli Assi?",
+"r": [
+"Bernadette, guidata da Mandrake",
+"Soldatino, guidato da Pomata",
+"Mambo",
+"Antonello da Messina"
+]
+},
+{
+"id": 47,
+"c": "film",
+"l": 1,
+"d": "Come finisce il processo?",
+"r": [
+"Tutti assolti",
+"Tutti condannati",
+"Solo Mandrake condannato",
+"Rinviato"
+]
+},
+{
+"id": 48,
+"c": "film",
+"l": 1,
+"d": "Che cosa si scopre del giudice al processo?",
+"r": [
+"Che anche lui scommette",
+"Che è lo zio di Pomata",
+"Che è il conte Dallara",
+"Che è un ex fantino"
+]
+},
+{
+"id": 49,
+"c": "film",
+"l": 1,
+"d": "Chi aveva giocato davvero la Tris vincente?",
+"r": [
+"Gabriella",
+"Il giudice",
+"Manzotin",
+"Felice"
+]
+},
+{
+"id": 50,
+"c": "film",
+"l": 1,
+"d": "Chi sposa Mandrake alla fine?",
+"r": [
+"Gabriella",
+"Mafalda",
+"Giuliana",
+"Nessuno"
+]
+},
+{
+"id": 51,
+"c": "film",
+"l": 3,
+"d": "Dove scappa Mandrake durante il viaggio di nozze?",
+"r": [
+"All'ippodromo di Cesena",
+"A Tor di Valle",
+"A Montecarlo",
+"Al casinò di Sanremo"
+]
+},
+{
+"id": 52,
+"c": "film",
+"l": 1,
+"d": "Che cosa pubblicizza Mandrake nella famosa scena dello spot?",
+"r": [
+"Un whisky",
+"Un dentifricio",
+"Un'automobile",
+"Un detersivo"
+]
+},
+{
+"id": 53,
+"c": "film",
+"l": 2,
+"d": "Di quale whisky è lo spot che Mandrake non riesce a girare?",
+"r": [
+"Vat 69",
+"Johnnie Walker",
+"J&B",
+"Ballantine's"
+]
+},
+{
+"id": 54,
+"c": "film",
+"l": 2,
+"d": "Completa lo slogan: \"Un whisky maschio...\"",
+"r": [
+"...senza raschio",
+"...per il cavallo",
+"...e non ti stanca",
+"...senza ghiaccio"
+]
+},
+{
+"id": 55,
+"c": "film",
+"l": 3,
+"d": "Chi doppia il regista dello spot del whisky?",
+"r": [
+"Steno",
+"Gigi Proietti",
+"Enrico Vanzina",
+"Mario Carotenuto"
+]
+},
+{
+"id": 56,
+"c": "film",
+"l": 3,
+"d": "Chi ha prodotto il film?",
+"r": [
+"Roberto Infascelli",
+"Dino De Laurentiis",
+"Carlo Ponti",
+"Franco Cristaldi"
+]
+},
+{
+"id": 57,
+"c": "film",
+"l": 3,
+"d": "Chi ha ideato il soggetto del film?",
+"r": [
+"Massimo Patrizi",
+"Enrico Vanzina",
+"Alfredo Giannetti",
+"Age e Scarpelli"
+]
+},
+{
+"id": 58,
+"c": "film",
+"l": 2,
+"d": "Come era stato pensato all'inizio il film?",
+"r": [
+"Come un dramma sulla dipendenza dal gioco",
+"Come un western",
+"Come un film di fantascienza",
+"Come un musical"
+]
+},
+{
+"id": 59,
+"c": "film",
+"l": 2,
+"d": "Quale sceneggiatore del film era figlio di Steno?",
+"r": [
+"Enrico Vanzina",
+"Alfredo Giannetti",
+"Massimo Patrizi",
+"Carlo Lizzani"
+]
+},
+{
+"id": 60,
+"c": "film",
+"l": 2,
+"d": "Steno è il padre di...",
+"r": [
+"Carlo ed Enrico Vanzina",
+"Christian e Massimo De Sica",
+"Paolo e Vittorio Taviani",
+"Marco e Antonio Manetti"
+]
+},
+{
+"id": 61,
+"c": "film",
+"l": 3,
+"d": "Chi voleva il produttore come protagonista, prima di Proietti?",
+"r": [
+"Ugo Tognazzi o Vittorio Gassman",
+"Alberto Sordi o Nino Manfredi",
+"Marcello Mastroianni",
+"Totò"
+]
+},
+{
+"id": 62,
+"c": "film",
+"l": 3,
+"d": "Chi suggerì Gigi Proietti per la parte di Mandrake?",
+"r": [
+"Alberto Lattuada",
+"Federico Fellini",
+"Sergio Leone",
+"Pier Paolo Pasolini"
+]
+},
+{
+"id": 63,
+"c": "film",
+"l": 2,
+"d": "Quale attore era stato proposto per fare Er Pomata?",
+"r": [
+"Carlo Verdone",
+"Massimo Boldi",
+"Christian De Sica",
+"Lino Banfi"
+]
+},
+{
+"id": 64,
+"c": "film",
+"l": 2,
+"d": "Quale attrice rifiutò la parte di Gabriella?",
+"r": [
+"Edwige Fenech",
+"Sophia Loren",
+"Monica Vitti",
+"Claudia Cardinale"
+]
+},
+{
+"id": 65,
+"c": "film",
+"l": 3,
+"d": "Con quale nome è accreditato Proietti nei titoli?",
+"r": [
+"Luigi Proietti",
+"Gigi Proietti",
+"Pierluigi Proietti",
+"Luigi Prò"
+]
+},
+{
+"id": 66,
+"c": "film",
+"l": 3,
+"d": "Quanto incassò il film al botteghino all'uscita?",
+"r": [
+"Poco più di 200 milioni di lire",
+"Due miliardi di lire",
+"Cinquanta milioni di lire",
+"Dieci miliardi di lire"
+]
+},
+{
+"id": 67,
+"c": "film",
+"l": 2,
+"d": "Grazie a cosa il film diventò un cult?",
+"r": [
+"Le repliche sulle tv locali",
+"Un premio Oscar",
+"Una canzone a Sanremo",
+"Un videogioco"
+]
+},
+{
+"id": 68,
+"c": "film",
+"l": 3,
+"d": "In che anno fu presentato alla Mostra del cinema di Venezia?",
+"r": [
+"2010",
+"1976",
+"1990",
+"2020"
+]
+},
+{
+"id": 69,
+"c": "film",
+"l": 2,
+"d": "In che mese del 1976 uscì il film nelle sale?",
+"r": [
+"Ottobre",
+"Dicembre",
+"Marzo",
+"Luglio"
+]
+},
+{
+"id": 70,
+"c": "film",
+"l": 1,
+"d": "Come si intitola il seguito del film?",
+"r": [
+"Febbre da cavallo - La mandrakata",
+"Febbre da cavallo 2 - La vendetta",
+"Mandrake colpisce ancora",
+"Il ritorno di Er Pomata"
+]
+},
+{
+"id": 71,
+"c": "film",
+"l": 2,
+"d": "In che anno è uscito La mandrakata?",
+"r": [
+"2002",
+"1986",
+"1996",
+"2010"
+]
+},
+{
+"id": 72,
+"c": "film",
+"l": 2,
+"d": "Chi ha diretto La mandrakata?",
+"r": [
+"Carlo Vanzina",
+"Steno",
+"Enrico Vanzina",
+"Neri Parenti"
+]
+},
+{
+"id": 73,
+"c": "film",
+"l": 3,
+"d": "Chi ha composto le musiche del film?",
+"r": [
+"Franco Bixio, Fabio Frizzi e Vince Tempera",
+"Ennio Morricone",
+"Armando Trovajoli",
+"Nino Rota"
+]
+},
+{
+"id": 74,
+"c": "film",
+"l": 3,
+"d": "Su quale canzone è costruita la scena in cui Mandrake dice a Mafalda di aver perso la Tris?",
+"r": [
+"Il tango delle capinere",
+"Arrivederci Roma",
+"Roma nun fa' la stupida stasera",
+"Vecchio frack"
+]
+},
+{
+"id": 75,
+"c": "film",
+"l": 2,
+"d": "Che cosa fa Felice per guadagnare qualcosa?",
+"r": [
+"Il parcheggiatore abusivo",
+"Il cameriere",
+"Il barbiere",
+"Il tassista"
+]
+},
+{
+"id": 76,
+"c": "film",
+"l": 3,
+"d": "Ciccolini nel film è...",
+"r": [
+"Il fantino di Mon Amour",
+"Il giudice",
+"Il cognato di Pomata",
+"Il proprietario di Mambo"
+]
+},
+{
+"id": 77,
+"c": "film",
+"l": 2,
+"d": "Chi dice \"Sarvate, Mandrà!\" vedendo arrivare Giuliana?",
+"r": [
+"Er Pomata",
+"Felice",
+"Manzotin",
+"L'avvocato De Marchis"
+]
+},
+{
+"id": 78,
+"c": "film",
+"l": 2,
+"d": "Secondo la battuta del film, Piripicchio è figlio di...",
+"r": [
+"Uragano e Apocalisse",
+"King e Soldatino",
+"Can Can e Mambo",
+"Bernadette e D'Artagnan"
+]
+},
+{
+"id": 79,
+"c": "film",
+"l": 3,
+"d": "Con chi si scambiarono i progetti Steno e il produttore?",
+"r": [
+"Con Nanni Loy",
+"Con Federico Fellini",
+"Con Lina Wertmüller",
+"Con Ettore Scola"
+]
+},
+{
+"id": 80,
+"c": "film",
+"l": 3,
+"d": "Che cosa fece il produttore per tenere concentrati gli attori?",
+"r": [
+"Corse in pista con una bandiera fingendosi il cavallo",
+"Regalò a tutti un cavallo",
+"Girò di notte",
+"Vietò le scommesse sul set"
+]
+},
+{
+"id": 81,
+"c": "film",
+"l": 2,
+"d": "Di quale cavallo si dice che è \"il più rimbambito d'Europa\"?",
+"r": [
+"Soldatino",
+"Bernadette",
+"King",
+"Mambo"
+]
+},
+{
+"id": 82,
+"c": "film",
+"l": 1,
+"d": "In quale città è ambientato il film?",
+"r": [
+"Roma",
+"Napoli",
+"Milano",
+"Torino"
+]
+},
+{
+"id": 83,
+"c": "film",
+"l": 1,
+"d": "In quale dialetto parlano soprattutto i protagonisti?",
+"r": [
+"Romanesco",
+"Napoletano",
+"Milanese",
+"Siciliano"
+]
+},
+{
+"id": 84,
+"c": "film",
+"l": 1,
+"d": "Nella Tris bisogna indovinare...",
+"r": [
+"I primi tre arrivati",
+"Il cavallo ultimo",
+"Tre cavalli qualsiasi",
+"Il tempo del vincitore"
+]
+},
+{
+"id": 85,
+"c": "film",
+"l": 3,
+"d": "Completa: \"Rinaldi Otello, sì: tre chili de trippa e...\"",
+"r": [
+"...due de budello",
+"...un litro de vino",
+"...mezzo abbacchio",
+"...du' etti de prosciutto"
+]
+},
+{
+"id": 86,
+"c": "film",
+"l": 2,
+"d": "Gigi Proietti è morto nel 2020 il giorno del suo compleanno numero...",
+"r": [
+"80",
+"75",
+"85",
+"90"
+]
+},
+{
+"id": 87,
+"c": "film",
+"l": 1,
+"d": "Che genere di film è Febbre da cavallo?",
+"r": [
+"Commedia",
+"Western",
+"Horror",
+"Fantascienza"
+]
+},
+{
+"id": 88,
+"c": "film",
+"l": 2,
+"d": "Quale cavallo citato nel film ha il nome di una famosa canzone napoletana?",
+"r": [
+"'O Sole Mio",
+"Uragano",
+"King",
+"Soldatino"
+]
+},
+{
+"id": 89,
+"c": "ippica",
+"l": 1,
+"d": "Nelle corse al trotto, che cosa traina il cavallo?",
+"r": [
+"Il sulky",
+"La biga",
+"La carrozza",
+"La slitta"
+]
+},
+{
+"id": 90,
+"c": "ippica",
+"l": 2,
+"d": "Come si chiama chi guida il cavallo nelle corse al trotto?",
+"r": [
+"Driver",
+"Fantino",
+"Cocchiere",
+"Buttero"
+]
+},
+{
+"id": 91,
+"c": "ippica",
+"l": 1,
+"d": "Come si chiama chi monta il cavallo nelle corse al galoppo?",
+"r": [
+"Fantino",
+"Driver",
+"Stalliere",
+"Maniscalco"
+]
+},
+{
+"id": 92,
+"c": "ippica",
+"l": 1,
+"d": "In quale piazza si corre il Palio di Siena?",
+"r": [
+"Piazza del Campo",
+"Piazza della Signoria",
+"Piazza del Duomo",
+"Piazza Navona"
+]
+},
+{
+"id": 93,
+"c": "ippica",
+"l": 2,
+"d": "In quali giorni si corre il Palio di Siena?",
+"r": [
+"2 luglio e 16 agosto",
+"1 maggio e 15 agosto",
+"24 giugno e 8 settembre",
+"2 giugno e 4 ottobre"
+]
+},
+{
+"id": 94,
+"c": "ippica",
+"l": 2,
+"d": "Quante sono le contrade di Siena?",
+"r": [
+"17",
+"10",
+"12",
+"21"
+]
+},
+{
+"id": 95,
+"c": "ippica",
+"l": 3,
+"d": "Quante contrade corrono in ogni Palio di Siena?",
+"r": [
+"10",
+"17",
+"8",
+"12"
+]
+},
+{
+"id": 96,
+"c": "ippica",
+"l": 1,
+"d": "Che tipo di cavallo era il campione Varenne?",
+"r": [
+"Un trottatore",
+"Un galoppatore",
+"Un cavallo da tiro",
+"Un pony"
+]
+},
+{
+"id": 97,
+"c": "ippica",
+"l": 3,
+"d": "Con quale soprannome era conosciuto Varenne?",
+"r": [
+"Il Capitano",
+"Il Re",
+"Il Fulmine",
+"Il Professore"
+]
+},
+{
+"id": 98,
+"c": "ippica",
+"l": 2,
+"d": "Ribot, campione italiano del galoppo, quante corse perse in carriera?",
+"r": [
+"Nessuna",
+"Una",
+"Tre",
+"Dieci"
+]
+},
+{
+"id": 99,
+"c": "ippica",
+"l": 1,
+"d": "In quale città si trova l'ippodromo di San Siro?",
+"r": [
+"Milano",
+"Roma",
+"Torino",
+"Napoli"
+]
+},
+{
+"id": 100,
+"c": "ippica",
+"l": 2,
+"d": "In quale città si trova l'ippodromo delle Capannelle?",
+"r": [
+"Roma",
+"Milano",
+"Firenze",
+"Napoli"
+]
+},
+{
+"id": 101,
+"c": "ippica",
+"l": 3,
+"d": "Come si chiama l'ippodromo di Cesena?",
+"r": [
+"Ippodromo del Savio",
+"Ippodromo del Rubicone",
+"Ippodromo Romagna",
+"Ippodromo dei Pini"
+]
+},
+{
+"id": 102,
+"c": "ippica",
+"l": 1,
+"d": "In quale paese si corre il Kentucky Derby?",
+"r": [
+"Stati Uniti",
+"Regno Unito",
+"Australia",
+"Irlanda"
+]
+},
+{
+"id": 103,
+"c": "ippica",
+"l": 3,
+"d": "In quale città si corre il Kentucky Derby?",
+"r": [
+"Louisville",
+"Lexington",
+"Nashville",
+"Chicago"
+]
+},
+{
+"id": 104,
+"c": "ippica",
+"l": 1,
+"d": "In quale paese si svolge il Royal Ascot?",
+"r": [
+"Inghilterra",
+"Francia",
+"Stati Uniti",
+"Irlanda"
+]
+},
+{
+"id": 105,
+"c": "ippica",
+"l": 2,
+"d": "In quale ippodromo si corre il Prix de l'Arc de Triomphe?",
+"r": [
+"Longchamp, a Parigi",
+"Ascot",
+"Epsom",
+"San Siro"
+]
+},
+{
+"id": 106,
+"c": "ippica",
+"l": 2,
+"d": "Che tipo di corsa è il Grand National inglese?",
+"r": [
+"A ostacoli",
+"Al trotto",
+"Su sabbia",
+"Di resistenza nel deserto"
+]
+},
+{
+"id": 107,
+"c": "ippica",
+"l": 3,
+"d": "In quale ippodromo si corre il Grand National?",
+"r": [
+"Aintree",
+"Ascot",
+"Epsom",
+"Newmarket"
+]
+},
+{
+"id": 108,
+"c": "ippica",
+"l": 2,
+"d": "Il Totip era un concorso a pronostici legato...",
+"r": [
+"All'ippica",
+"Al calcio",
+"Al ciclismo",
+"Al Lotto"
+]
+},
+{
+"id": 109,
+"c": "ippica",
+"l": 1,
+"d": "Quanti cavalli bisogna indovinare nella Tris?",
+"r": [
+"3",
+"2",
+"4",
+"6"
+]
+},
+{
+"id": 110,
+"c": "ippica",
+"l": 1,
+"d": "Quali sono le tre andature naturali del cavallo?",
+"r": [
+"Passo, trotto e galoppo",
+"Passo, corsa e salto",
+"Trotto, ambio e sprint",
+"Galoppo, volo e passo"
+]
+},
+{
+"id": 111,
+"c": "ippica",
+"l": 1,
+"d": "Come si chiama la foto che decide gli arrivi molto stretti?",
+"r": [
+"Fotofinish",
+"Fotoarrivo",
+"Moviola",
+"Instant replay"
+]
+},
+{
+"id": 112,
+"c": "ippica",
+"l": 2,
+"d": "Come si chiama in inglese una corsa a ostacoli?",
+"r": [
+"Steeplechase",
+"Flat race",
+"Derby",
+"Sprint"
+]
+},
+{
+"id": 113,
+"c": "ippica",
+"l": 3,
+"d": "Quale cavallo vinse la Tripla Corona americana nel 1973?",
+"r": [
+"Secretariat",
+"Seabiscuit",
+"Varenne",
+"Ribot"
+]
+},
+{
+"id": 114,
+"c": "ippica",
+"l": 2,
+"d": "Seabiscuit era un famoso cavallo da corsa...",
+"r": [
+"Americano",
+"Italiano",
+"Francese",
+"Australiano"
+]
+},
+{
+"id": 115,
+"c": "ippica",
+"l": 3,
+"d": "Quante corse vinse il galoppatore Frankel, rimasto imbattuto?",
+"r": [
+"14",
+"8",
+"22",
+"30"
+]
+},
+{
+"id": 116,
+"c": "ippica",
+"l": 1,
+"d": "Come si chiama il cavallo su cui scommettono quasi tutti?",
+"r": [
+"Il favorito",
+"L'outsider",
+"Il brocco",
+"Il ronzino"
+]
+},
+{
+"id": 117,
+"c": "ippica",
+"l": 2,
+"d": "Come si chiama chi raccoglie le scommesse?",
+"r": [
+"Allibratore",
+"Cassiere",
+"Mossiere",
+"Starter"
+]
+},
+{
+"id": 118,
+"c": "ippica",
+"l": 2,
+"d": "Quale razza di cavallo corre nelle corse al galoppo?",
+"r": [
+"Purosangue inglese",
+"Lipizzano",
+"Haflinger",
+"Frisone"
+]
+},
+{
+"id": 119,
+"c": "ippica",
+"l": 3,
+"d": "Nel trotto, che cosa fa partire i cavalli tutti insieme?",
+"r": [
+"Un'auto con le ali (autostart)",
+"Un colpo di cannone",
+"Un nastro elastico",
+"Una bandiera a scacchi"
+]
+},
+{
+"id": 120,
+"c": "ippica",
+"l": 1,
+"d": "Che cos'è un \"brocco\" nel gergo delle corse?",
+"r": [
+"Un cavallo scarso",
+"Un campione",
+"Un fantino esperto",
+"Un premio"
+]
+},
+{
+"id": 121,
+"c": "ippica",
+"l": 1,
+"d": "Che cos'è la scuderia?",
+"r": [
+"La stalla o il proprietario dei cavalli",
+"La tribuna dell'ippodromo",
+"Il premio della corsa",
+"Il frustino del fantino"
+]
+},
+{
+"id": 122,
+"c": "ippica",
+"l": 2,
+"d": "Che cosa significa che due cavalli arrivano \"ex aequo\"?",
+"r": [
+"Arrivano alla pari",
+"Uno squalificato",
+"Arrivano ultimi",
+"Partono insieme"
+]
+},
+{
+"id": 123,
+"c": "ippica",
+"l": 1,
+"d": "Nell'antica Roma, nel Circo Massimo si correva con...",
+"r": [
+"Le bighe",
+"I sulky",
+"Le moto",
+"I cammelli"
+]
+},
+{
+"id": 124,
+"c": "cavalli",
+"l": 1,
+"d": "Come si chiama il cavallo appena nato?",
+"r": [
+"Puledro",
+"Vitello",
+"Agnello",
+"Capretto"
+]
+},
+{
+"id": 125,
+"c": "cavalli",
+"l": 1,
+"d": "Come si chiama il cavallo maschio da riproduzione?",
+"r": [
+"Stallone",
+"Castrone",
+"Mulo",
+"Ronzino"
+]
+},
+{
+"id": 126,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiama il cavallo maschio castrato?",
+"r": [
+"Castrone",
+"Stallone",
+"Puledro",
+"Bardotto"
+]
+},
+{
+"id": 127,
+"c": "cavalli",
+"l": 1,
+"d": "Come si chiama la femmina del cavallo, oltre a cavalla?",
+"r": [
+"Giumenta",
+"Somara",
+"Vacca",
+"Chioccia"
+]
+},
+{
+"id": 128,
+"c": "cavalli",
+"l": 2,
+"d": "Quanto dura più o meno la gravidanza di una cavalla?",
+"r": [
+"Circa 11 mesi",
+"Circa 3 mesi",
+"Circa 6 mesi",
+"Circa 2 anni"
+]
+},
+{
+"id": 129,
+"c": "cavalli",
+"l": 2,
+"d": "Dove si misura l'altezza di un cavallo?",
+"r": [
+"Al garrese",
+"Alla testa",
+"Alle orecchie",
+"Alla groppa"
+]
+},
+{
+"id": 130,
+"c": "cavalli",
+"l": 3,
+"d": "In quale unità si misura l'altezza dei cavalli nei paesi anglosassoni?",
+"r": [
+"Hands (mani)",
+"Feet (piedi)",
+"Yard",
+"Pollici romani"
+]
+},
+{
+"id": 131,
+"c": "cavalli",
+"l": 2,
+"d": "Com'è un cavallo baio?",
+"r": [
+"Marrone con criniera e coda nere",
+"Tutto bianco",
+"Nero lucido",
+"A macchie bianche e nere"
+]
+},
+{
+"id": 132,
+"c": "cavalli",
+"l": 2,
+"d": "Com'è un cavallo morello?",
+"r": [
+"Nero",
+"Rossiccio",
+"Grigio",
+"Bianco"
+]
+},
+{
+"id": 133,
+"c": "cavalli",
+"l": 2,
+"d": "Com'è un cavallo sauro?",
+"r": [
+"Rossiccio",
+"Nero",
+"Pezzato",
+"Bianco"
+]
+},
+{
+"id": 134,
+"c": "cavalli",
+"l": 1,
+"d": "Il cavallo può dormire in piedi?",
+"r": [
+"Sì",
+"No, mai",
+"Solo da puledro",
+"Solo d'inverno"
+]
+},
+{
+"id": 135,
+"c": "cavalli",
+"l": 1,
+"d": "Che cosa mangia il cavallo?",
+"r": [
+"È erbivoro",
+"È carnivoro",
+"Mangia solo pesce",
+"Mangia insetti"
+]
+},
+{
+"id": 136,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiama l'artigiano che mette i ferri ai cavalli?",
+"r": [
+"Maniscalco",
+"Fabbro ferraio di bordo",
+"Sellaio",
+"Stalliere"
+]
+},
+{
+"id": 137,
+"c": "cavalli",
+"l": 2,
+"d": "Da cosa si capisce l'età di un cavallo?",
+"r": [
+"Dai denti",
+"Dalla coda",
+"Dalle orecchie",
+"Dal colore degli occhi"
+]
+},
+{
+"id": 138,
+"c": "cavalli",
+"l": 3,
+"d": "A quale ordine di mammiferi appartiene il cavallo?",
+"r": [
+"Perissodattili",
+"Artiodattili",
+"Roditori",
+"Carnivori"
+]
+},
+{
+"id": 139,
+"c": "cavalli",
+"l": 2,
+"d": "Da chi nasce un mulo?",
+"r": [
+"Da un asino e una cavalla",
+"Da un cavallo e un'asina",
+"Da due asini",
+"Da una zebra e un cavallo"
+]
+},
+{
+"id": 140,
+"c": "cavalli",
+"l": 3,
+"d": "Da chi nasce un bardotto?",
+"r": [
+"Da un cavallo e un'asina",
+"Da un asino e una cavalla",
+"Da due muli",
+"Da un pony e un cavallo"
+]
+},
+{
+"id": 141,
+"c": "cavalli",
+"l": 3,
+"d": "Da quale paese viene il cavallo selvatico di Przewalski?",
+"r": [
+"Mongolia",
+"Argentina",
+"Canada",
+"Islanda"
+]
+},
+{
+"id": 142,
+"c": "cavalli",
+"l": 3,
+"d": "In quale città si trova la Scuola di equitazione spagnola dei Lipizzani?",
+"r": [
+"Vienna",
+"Madrid",
+"Siviglia",
+"Budapest"
+]
+},
+{
+"id": 143,
+"c": "cavalli",
+"l": 2,
+"d": "Quale razza montano i butteri della Maremma?",
+"r": [
+"Il Maremmano",
+"Il Frisone",
+"L'Arabo",
+"Il Mustang"
+]
+},
+{
+"id": 144,
+"c": "cavalli",
+"l": 3,
+"d": "Da quale regione italiana viene l'Haflinger, o Avelignese?",
+"r": [
+"Alto Adige",
+"Sardegna",
+"Puglia",
+"Toscana"
+]
+},
+{
+"id": 145,
+"c": "cavalli",
+"l": 3,
+"d": "Da quale paese viene il cavallo Frisone, tutto nero?",
+"r": [
+"Paesi Bassi",
+"Spagna",
+"Grecia",
+"Norvegia"
+]
+},
+{
+"id": 146,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiamano i cavalli selvatici del Nord America?",
+"r": [
+"Mustang",
+"Appaloosa",
+"Pony",
+"Lipizzani"
+]
+},
+{
+"id": 147,
+"c": "cavalli",
+"l": 1,
+"d": "Il cavallo vapore è un'unità di misura della...",
+"r": [
+"Potenza",
+"Velocità",
+"Distanza",
+"Temperatura"
+]
+},
+{
+"id": 148,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiamava il cavallo di Alessandro Magno?",
+"r": [
+"Bucefalo",
+"Marengo",
+"Incitatus",
+"Ronzinante"
+]
+},
+{
+"id": 149,
+"c": "cavalli",
+"l": 3,
+"d": "Come si chiamava il cavallo di Napoleone?",
+"r": [
+"Marengo",
+"Bucefalo",
+"Incitatus",
+"Pegaso"
+]
+},
+{
+"id": 150,
+"c": "cavalli",
+"l": 3,
+"d": "Quale imperatore voleva fare senatore il suo cavallo Incitatus?",
+"r": [
+"Caligola",
+"Nerone",
+"Augusto",
+"Traiano"
+]
+},
+{
+"id": 151,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiama il cavallo di Don Chisciotte?",
+"r": [
+"Ronzinante",
+"Bucefalo",
+"Furia",
+"Marengo"
+]
+},
+{
+"id": 152,
+"c": "cavalli",
+"l": 1,
+"d": "Come si chiama il cavallo alato della mitologia greca?",
+"r": [
+"Pegaso",
+"Bucefalo",
+"Centauro",
+"Cerbero"
+]
+},
+{
+"id": 153,
+"c": "cavalli",
+"l": 1,
+"d": "Che cos'è un centauro?",
+"r": [
+"Metà uomo e metà cavallo",
+"Un cavallo con le ali",
+"Un cavallo con un corno",
+"Un cavallo a tre teste"
+]
+},
+{
+"id": 154,
+"c": "cavalli",
+"l": 2,
+"d": "A chi venne l'idea del cavallo di Troia?",
+"r": [
+"Ulisse",
+"Achille",
+"Ettore",
+"Enea"
+]
+},
+{
+"id": 155,
+"c": "cavalli",
+"l": 1,
+"d": "Quale animale ha un solo corno sulla fronte?",
+"r": [
+"L'unicorno",
+"Il centauro",
+"Pegaso",
+"Il grifone"
+]
+},
+{
+"id": 156,
+"c": "cavalli",
+"l": 3,
+"d": "Chi ha scritto il romanzo Black Beauty?",
+"r": [
+"Anna Sewell",
+"Jane Austen",
+"Mark Twain",
+"Jack London"
+]
+},
+{
+"id": 157,
+"c": "cavalli",
+"l": 2,
+"d": "Come si chiama la disciplina dell'equitazione fatta di figure eleganti?",
+"r": [
+"Dressage",
+"Polo",
+"Rodeo",
+"Endurance"
+]
+},
+{
+"id": 158,
+"c": "cavalli",
+"l": 1,
+"d": "Quale sport si gioca a cavallo con mazze e pallina?",
+"r": [
+"Polo",
+"Golf",
+"Hockey",
+"Cricket"
+]
+},
+{
+"id": 159,
+"c": "cavalli",
+"l": 3,
+"d": "Più o meno a che velocità può galoppare un cavallo da corsa?",
+"r": [
+"70 km/h",
+"20 km/h",
+"130 km/h",
+"40 km/h"
+]
+},
+{
+"id": 160,
+"c": "cavalli",
+"l": 2,
+"d": "Perché il cavallo vede quasi tutto intorno a sé?",
+"r": [
+"Ha gli occhi ai lati della testa",
+"Ha quattro occhi",
+"Gira la testa di 360 gradi",
+"Vede col naso"
+]
+},
+{
+"id": 161,
+"c": "cavalli",
+"l": 2,
+"d": "Quale santo si raffigura a cavallo mentre uccide il drago?",
+"r": [
+"San Giorgio",
+"San Francesco",
+"San Pietro",
+"San Nicola"
+]
+},
+{
+"id": 162,
+"c": "cavalli",
+"l": 2,
+"d": "Di chi è la famosa statua equestre del Campidoglio?",
+"r": [
+"Marco Aurelio",
+"Giulio Cesare",
+"Garibaldi",
+"Costantino"
+]
+},
+{
+"id": 163,
+"c": "cavalli",
+"l": 1,
+"d": "Che cosa protegge lo zoccolo del cavallo?",
+"r": [
+"Il ferro di cavallo",
+"Lo zoccolo di legno",
+"Una scarpa di cuoio",
+"La sella"
+]
+},
+{
+"id": 164,
+"c": "cavalli",
+"l": 1,
+"d": "Il ferro di cavallo è considerato un portafortuna?",
+"r": [
+"Sì",
+"No, porta sfortuna",
+"Solo il venerdì",
+"Solo per i fantini"
+]
+},
+{
+"id": 165,
+"c": "cavalli",
+"l": 2,
+"d": "Il Cavallo è anche un segno dello zodiaco...",
+"r": [
+"Cinese",
+"Greco",
+"Egizio",
+"Azteco"
+]
+},
+{
+"id": 166,
+"c": "cavalli",
+"l": 2,
+"d": "Com'è un cavallo Appaloosa?",
+"r": [
+"Macchiettato",
+"Tutto nero",
+"Senza criniera",
+"Con le ali"
+]
+},
+{
+"id": 167,
+"c": "cinema",
+"l": 1,
+"d": "Chi interpretava il ragionier Fantozzi?",
+"r": [
+"Paolo Villaggio",
+"Lino Banfi",
+"Renato Pozzetto",
+"Massimo Boldi"
+]
+},
+{
+"id": 168,
+"c": "cinema",
+"l": 3,
+"d": "In che anno è uscito il primo Fantozzi?",
+"r": [
+"1975",
+"1968",
+"1981",
+"1979"
+]
+},
+{
+"id": 169,
+"c": "cinema",
+"l": 2,
+"d": "Chi ha diretto Amici miei (1975)?",
+"r": [
+"Mario Monicelli",
+"Steno",
+"Dino Risi",
+"Federico Fellini"
+]
+},
+{
+"id": 170,
+"c": "cinema",
+"l": 1,
+"d": "Chi è il protagonista de Il marchese del Grillo?",
+"r": [
+"Alberto Sordi",
+"Gigi Proietti",
+"Nino Manfredi",
+"Ugo Tognazzi"
+]
+},
+{
+"id": 171,
+"c": "cinema",
+"l": 2,
+"d": "Con quale film esordì Carlo Verdone come regista?",
+"r": [
+"Un sacco bello",
+"Borotalco",
+"Bianco, rosso e Verdone",
+"Compagni di scuola"
+]
+},
+{
+"id": 172,
+"c": "cinema",
+"l": 1,
+"d": "Chi ha diretto La dolce vita?",
+"r": [
+"Federico Fellini",
+"Michelangelo Antonioni",
+"Luchino Visconti",
+"Vittorio De Sica"
+]
+},
+{
+"id": 173,
+"c": "cinema",
+"l": 2,
+"d": "Quale attrice fa il bagno nella Fontana di Trevi ne La dolce vita?",
+"r": [
+"Anita Ekberg",
+"Sophia Loren",
+"Claudia Cardinale",
+"Gina Lollobrigida"
+]
+},
+{
+"id": 174,
+"c": "cinema",
+"l": 3,
+"d": "Quale film di Fellini vinse l'Oscar come miglior film straniero nel 1975?",
+"r": [
+"Amarcord",
+"La dolce vita",
+"8½",
+"La strada"
+]
+},
+{
+"id": 175,
+"c": "cinema",
+"l": 2,
+"d": "Chi ha diretto Ladri di biciclette?",
+"r": [
+"Vittorio De Sica",
+"Roberto Rossellini",
+"Federico Fellini",
+"Pietro Germi"
+]
+},
+{
+"id": 176,
+"c": "cinema",
+"l": 2,
+"d": "Chi ha diretto Roma città aperta?",
+"r": [
+"Roberto Rossellini",
+"Vittorio De Sica",
+"Luchino Visconti",
+"Steno"
+]
+},
+{
+"id": 177,
+"c": "cinema",
+"l": 1,
+"d": "Chi ha diretto Il buono, il brutto, il cattivo?",
+"r": [
+"Sergio Leone",
+"Sergio Corbucci",
+"Dario Argento",
+"Bernardo Bertolucci"
+]
+},
+{
+"id": 178,
+"c": "cinema",
+"l": 1,
+"d": "Chi ha scritto le musiche dei western di Sergio Leone?",
+"r": [
+"Ennio Morricone",
+"Nino Rota",
+"Armando Trovajoli",
+"Riz Ortolani"
+]
+},
+{
+"id": 179,
+"c": "cinema",
+"l": 2,
+"d": "Quale attore era chiamato \"il principe della risata\"?",
+"r": [
+"Totò",
+"Alberto Sordi",
+"Peppino De Filippo",
+"Aldo Fabrizi"
+]
+},
+{
+"id": 180,
+"c": "cinema",
+"l": 2,
+"d": "Chi è il protagonista de L'armata Brancaleone?",
+"r": [
+"Vittorio Gassman",
+"Gigi Proietti",
+"Ugo Tognazzi",
+"Marcello Mastroianni"
+]
+},
+{
+"id": 181,
+"c": "cinema",
+"l": 2,
+"d": "Come si chiama il celebre spettacolo teatrale di Gigi Proietti?",
+"r": [
+"A me gli occhi, please",
+"Aggiungi un posto a tavola",
+"Rugantino",
+"Forbici follia"
+]
+},
+{
+"id": 182,
+"c": "cinema",
+"l": 3,
+"d": "A chi ha prestato la voce Gigi Proietti in Aladdin della Disney?",
+"r": [
+"Al Genio",
+"Al sultano",
+"A Jafar",
+"Al pappagallo Iago"
+]
+},
+{
+"id": 183,
+"c": "cinema",
+"l": 2,
+"d": "Quale maresciallo interpretava Gigi Proietti in televisione?",
+"r": [
+"Il maresciallo Rocca",
+"Il maresciallo Montalbano",
+"Il maresciallo Cecchini",
+"Il maresciallo Carotenuto"
+]
+},
+{
+"id": 184,
+"c": "cinema",
+"l": 3,
+"d": "In quale film Enrico Montesano è un nobile romano squattrinato?",
+"r": [
+"Il conte Tacchia",
+"Il marchese del Grillo",
+"Il principe abusivo",
+"Il barone rampante"
+]
+},
+{
+"id": 185,
+"c": "cinema",
+"l": 1,
+"d": "Quale film di Roberto Benigni ha vinto l'Oscar?",
+"r": [
+"La vita è bella",
+"Il mostro",
+"Johnny Stecchino",
+"Pinocchio"
+]
+},
+{
+"id": 186,
+"c": "cinema",
+"l": 2,
+"d": "Chi ha diretto Nuovo Cinema Paradiso?",
+"r": [
+"Giuseppe Tornatore",
+"Gabriele Salvatores",
+"Paolo Sorrentino",
+"Nanni Moretti"
+]
+},
+{
+"id": 187,
+"c": "cinema",
+"l": 3,
+"d": "Chi ha diretto Mediterraneo, premio Oscar 1992?",
+"r": [
+"Gabriele Salvatores",
+"Giuseppe Tornatore",
+"Roberto Benigni",
+"Carlo Verdone"
+]
+},
+{
+"id": 188,
+"c": "cinema",
+"l": 1,
+"d": "In quale città si trovano gli studi di Cinecittà?",
+"r": [
+"Roma",
+"Milano",
+"Torino",
+"Venezia"
+]
+},
+{
+"id": 189,
+"c": "cinema",
+"l": 3,
+"d": "In che anno fu inaugurata Cinecittà?",
+"r": [
+"1937",
+"1950",
+"1925",
+"1960"
+]
+},
+{
+"id": 190,
+"c": "cinema",
+"l": 1,
+"d": "Quale premio si assegna alla Mostra del cinema di Venezia?",
+"r": [
+"Il Leone d'oro",
+"La Palma d'oro",
+"L'Orso d'oro",
+"Il David"
+]
+},
+{
+"id": 191,
+"c": "cinema",
+"l": 1,
+"d": "Il David di Donatello è un premio per...",
+"r": [
+"Il cinema italiano",
+"La scultura",
+"La musica lirica",
+"Il calcio"
+]
+},
+{
+"id": 192,
+"c": "cinema",
+"l": 2,
+"d": "In quale film Terence Hill e Bud Spencer sono due fratelli nel West?",
+"r": [
+"Lo chiamavano Trinità",
+"Altrimenti ci arrabbiamo",
+"Io sto con gli ippopotami",
+"Pari e dispari"
+]
+},
+{
+"id": 193,
+"c": "cinema",
+"l": 2,
+"d": "Chi ha diretto Vacanze di Natale (1983)?",
+"r": [
+"Carlo Vanzina",
+"Neri Parenti",
+"Steno",
+"Carlo Verdone"
+]
+},
+{
+"id": 194,
+"c": "cinema",
+"l": 2,
+"d": "In quale film Totò e Peppino scrivono la famosa lettera?",
+"r": [
+"Totò, Peppino e la... malafemmina",
+"Miseria e nobiltà",
+"Guardie e ladri",
+"I soliti ignoti"
+]
+},
+{
+"id": 195,
+"c": "cinema",
+"l": 2,
+"d": "Chi è il protagonista di 8½ di Fellini?",
+"r": [
+"Marcello Mastroianni",
+"Alberto Sordi",
+"Vittorio Gassman",
+"Gian Maria Volonté"
+]
+},
+{
+"id": 196,
+"c": "cinema",
+"l": 2,
+"d": "Per quale film Sophia Loren vinse l'Oscar?",
+"r": [
+"La ciociara",
+"Matrimonio all'italiana",
+"Una giornata particolare",
+"Ieri, oggi, domani"
+]
+},
+{
+"id": 197,
+"c": "roma",
+"l": 1,
+"d": "Su quanti colli è nata Roma?",
+"r": [
+"Sette",
+"Cinque",
+"Tre",
+"Dodici"
+]
+},
+{
+"id": 198,
+"c": "roma",
+"l": 1,
+"d": "Quale fiume attraversa Roma?",
+"r": [
+"Il Tevere",
+"L'Arno",
+"Il Po",
+"L'Aniene soltanto"
+]
+},
+{
+"id": 199,
+"c": "roma",
+"l": 2,
+"d": "In che anno, secondo la tradizione, fu fondata Roma?",
+"r": [
+"753 a.C.",
+"509 a.C.",
+"1000 a.C.",
+"44 a.C."
+]
+},
+{
+"id": 200,
+"c": "roma",
+"l": 2,
+"d": "Quale giorno si festeggia il Natale di Roma?",
+"r": [
+"21 aprile",
+"2 giugno",
+"29 giugno",
+"25 marzo"
+]
+},
+{
+"id": 201,
+"c": "roma",
+"l": 1,
+"d": "Chi fondò Roma secondo la leggenda?",
+"r": [
+"Romolo",
+"Remo",
+"Enea",
+"Numa Pompilio"
+]
+},
+{
+"id": 202,
+"c": "roma",
+"l": 1,
+"d": "Quale animale allattò Romolo e Remo?",
+"r": [
+"Una lupa",
+"Una capra",
+"Un'orsa",
+"Una cerva"
+]
+},
+{
+"id": 203,
+"c": "roma",
+"l": 2,
+"d": "Che cosa chiamano i romani \"er Cupolone\"?",
+"r": [
+"La cupola di San Pietro",
+"Il Pantheon",
+"Il Colosseo",
+"L'Altare della Patria"
+]
+},
+{
+"id": 204,
+"c": "roma",
+"l": 1,
+"d": "In quale fontana si lancia la monetina per tornare a Roma?",
+"r": [
+"Fontana di Trevi",
+"Fontana dei Quattro Fiumi",
+"Barcaccia",
+"Fontana delle Tartarughe"
+]
+},
+{
+"id": 205,
+"c": "roma",
+"l": 3,
+"d": "In quale chiesa si trova la Bocca della Verità?",
+"r": [
+"Santa Maria in Cosmedin",
+"San Giovanni in Laterano",
+"Santa Maria Maggiore",
+"San Clemente"
+]
+},
+{
+"id": 206,
+"c": "roma",
+"l": 2,
+"d": "Qual è il vero nome del Colosseo?",
+"r": [
+"Anfiteatro Flavio",
+"Circo Massimo",
+"Teatro di Marcello",
+"Anfiteatro Giulio"
+]
+},
+{
+"id": 207,
+"c": "roma",
+"l": 2,
+"d": "Che cosa vuol dire Trastevere?",
+"r": [
+"Oltre il Tevere",
+"Tra due ponti",
+"Terra di vigne",
+"Strada dei mercanti"
+]
+},
+{
+"id": 208,
+"c": "roma",
+"l": 2,
+"d": "Che cosa significa SPQR?",
+"r": [
+"Senatus Populusque Romanus",
+"Sono Pazzi Questi Romani",
+"Salus Publica Quirites Romae",
+"Sacra Porta Quirinale Romana"
+]
+},
+{
+"id": 209,
+"c": "roma",
+"l": 3,
+"d": "Come si chiama la più famosa statua parlante di Roma?",
+"r": [
+"Pasquino",
+"Marforio",
+"Madama Lucrezia",
+"Il Babuino"
+]
+},
+{
+"id": 210,
+"c": "roma",
+"l": 2,
+"d": "Quale chiesa sta in cima alla scalinata di Piazza di Spagna?",
+"r": [
+"Trinità dei Monti",
+"Santa Maria del Popolo",
+"San Pietro in Vincoli",
+"Sant'Agnese"
+]
+},
+{
+"id": 211,
+"c": "roma",
+"l": 2,
+"d": "In quale piazza si trova il Vittoriano?",
+"r": [
+"Piazza Venezia",
+"Piazza del Popolo",
+"Piazza Navona",
+"Piazza Barberini"
+]
+},
+{
+"id": 212,
+"c": "roma",
+"l": 3,
+"d": "Castel Sant'Angelo era in origine il mausoleo di...",
+"r": [
+"Adriano",
+"Augusto",
+"Nerone",
+"Traiano"
+]
+},
+{
+"id": 213,
+"c": "roma",
+"l": 1,
+"d": "Che cosa si correva nel Circo Massimo?",
+"r": [
+"Corse di carri",
+"Maratone",
+"Gare di nuoto",
+"Tornei di scherma"
+]
+},
+{
+"id": 214,
+"c": "roma",
+"l": 2,
+"d": "Quanti cavalli tirano una biga?",
+"r": [
+"Due",
+"Uno",
+"Quattro",
+"Sei"
+]
+},
+{
+"id": 215,
+"c": "roma",
+"l": 1,
+"d": "Quanti cavalli tirano una quadriga?",
+"r": [
+"Quattro",
+"Due",
+"Tre",
+"Otto"
+]
+},
+{
+"id": 216,
+"c": "roma",
+"l": 1,
+"d": "Quali sono le due squadre di calcio di Roma in Serie A?",
+"r": [
+"Roma e Lazio",
+"Roma e Atalanta",
+"Lazio e Ternana",
+"Roma e Frosinone"
+]
+},
+{
+"id": 217,
+"c": "roma",
+"l": 1,
+"d": "Da quale paese prende il nome l'amatriciana?",
+"r": [
+"Amatrice",
+"Amalfi",
+"Ariccia",
+"Anzio"
+]
+},
+{
+"id": 218,
+"c": "roma",
+"l": 2,
+"d": "Quale salume va nella vera carbonara?",
+"r": [
+"Il guanciale",
+"Il prosciutto cotto",
+"La pancetta affumicata",
+"Il salame"
+]
+},
+{
+"id": 219,
+"c": "roma",
+"l": 2,
+"d": "Perché il supplì si chiama anche \"al telefono\"?",
+"r": [
+"Per il filo di mozzarella",
+"Perché si ordina al telefono",
+"Per la forma a cornetta",
+"Perché si mangia di corsa"
+]
+},
+{
+"id": 220,
+"c": "roma",
+"l": 3,
+"d": "Che cos'è la grattachecca romana?",
+"r": [
+"Ghiaccio grattato con sciroppo",
+"Un dolce di ricotta",
+"Una pizza fritta",
+"Un formaggio"
+]
+},
+{
+"id": 221,
+"c": "roma",
+"l": 1,
+"d": "Che cosa vuol dire \"daje\" in romanesco?",
+"r": [
+"Dai, forza",
+"Basta",
+"Ciao",
+"Aspetta"
+]
+},
+{
+"id": 222,
+"c": "anni70",
+"l": 1,
+"d": "Quale moneta si usava in Italia negli anni Settanta?",
+"r": [
+"La lira",
+"L'euro",
+"Lo scudo",
+"Il marco"
+]
+},
+{
+"id": 223,
+"c": "anni70",
+"l": 1,
+"d": "Che cosa serviva per telefonare dalle cabine negli anni Settanta?",
+"r": [
+"Il gettone",
+"La carta di credito",
+"Lo smartphone",
+"Il francobollo"
+]
+},
+{
+"id": 224,
+"c": "anni70",
+"l": 1,
+"d": "Che cos'era Carosello?",
+"r": [
+"Pubblicità in tv",
+"Un quiz a premi",
+"Un telegiornale",
+"Una corsa di cavalli"
+]
+},
+{
+"id": 225,
+"c": "anni70",
+"l": 3,
+"d": "In che anno finì Carosello?",
+"r": [
+"1977",
+"1970",
+"1985",
+"1965"
+]
+},
+{
+"id": 226,
+"c": "anni70",
+"l": 2,
+"d": "Quale fu il risultato della \"partita del secolo\" Italia-Germania del 1970?",
+"r": [
+"4-3",
+"2-1",
+"3-3",
+"1-0"
+]
+},
+{
+"id": 227,
+"c": "anni70",
+"l": 3,
+"d": "Quale auto Fiat prese il posto della 500 nel 1972?",
+"r": [
+"La 126",
+"La 127",
+"La Panda",
+"La Uno"
+]
+},
+{
+"id": 228,
+"c": "anni70",
+"l": 2,
+"d": "Chi cantava il \"Tuca tuca\"?",
+"r": [
+"Raffaella Carrà",
+"Mina",
+"Patty Pravo",
+"Ornella Vanoni"
+]
+},
+{
+"id": 229,
+"c": "anni70",
+"l": 1,
+"d": "In che anno l'uomo è sbarcato sulla Luna?",
+"r": [
+"1969",
+"1976",
+"1961",
+"1972"
+]
+},
+{
+"id": 230,
+"c": "anni70",
+"l": 3,
+"d": "In che anno la RAI iniziò le trasmissioni regolari a colori?",
+"r": [
+"1977",
+"1965",
+"1984",
+"1970"
+]
+},
+{
+"id": 231,
+"c": "anni70",
+"l": 1,
+"d": "Chi costruisce la Vespa?",
+"r": [
+"Piaggio",
+"Ducati",
+"Fiat",
+"Lambretta"
+]
+},
+{
+"id": 232,
+"c": "anni70",
+"l": 2,
+"d": "Chi conduceva Rischiatutto?",
+"r": [
+"Mike Bongiorno",
+"Pippo Baudo",
+"Corrado",
+"Enzo Tortora"
+]
+},
+{
+"id": 233,
+"c": "anni70",
+"l": 1,
+"d": "Come si intitola in italiano il film del 1977 con John Travolta ballerino?",
+"r": [
+"La febbre del sabato sera",
+"Febbre da cavallo",
+"Grease",
+"Flashdance"
+]
+},
+{
+"id": 234,
+"c": "anni70",
+"l": 3,
+"d": "In che anno si votò il referendum sul divorzio?",
+"r": [
+"1974",
+"1970",
+"1978",
+"1981"
+]
+},
+{
+"id": 235,
+"c": "anni70",
+"l": 3,
+"d": "Che cosa erano le \"domeniche a piedi\" del 1973?",
+"r": [
+"Domeniche senza auto per l'austerità",
+"Maratone in città",
+"Scioperi dei tram",
+"Feste dei pedoni"
+]
+},
+{
+"id": 236,
+"c": "anni70",
+"l": 2,
+"d": "Chi conduceva Lascia o raddoppia?",
+"r": [
+"Mike Bongiorno",
+"Pippo Baudo",
+"Raffaella Carrà",
+"Corrado"
+]
+},
+{
+"id": 237,
+"c": "anni70",
+"l": 2,
+"d": "Quale gruppo svedese vinse l'Eurovision 1974 con Waterloo?",
+"r": [
+"ABBA",
+"Roxette",
+"Europe",
+"Ace of Base"
+]
+},
+{
+"id": 238,
+"c": "anni70",
+"l": 1,
+"d": "Su che cosa si ascoltava la musica in casa negli anni Settanta?",
+"r": [
+"Giradischi e musicassette",
+"Smartphone",
+"Lettore MP3",
+"Streaming"
+]
+},
+{
+"id": 239,
+"c": "anni70",
+"l": 2,
+"d": "Quale famosa fotocamera stampava subito la foto?",
+"r": [
+"Polaroid",
+"Leica",
+"Reflex",
+"Kodak Brownie"
+]
+},
+{
+"id": 240,
+"c": "anni70",
+"l": 3,
+"d": "Chi vinse il Festival di Sanremo 1976 con \"Non lo faccio più\"?",
+"r": [
+"Peppino di Capri",
+"Domenico Modugno",
+"Claudio Villa",
+"Gianni Morandi"
+]
+},
+{
+"id": 241,
+"c": "natale",
+"l": 1,
+"d": "Di quale città è tipico il panettone?",
+"r": [
+"Milano",
+"Verona",
+"Napoli",
+"Torino"
+]
+},
+{
+"id": 242,
+"c": "natale",
+"l": 1,
+"d": "Di quale città è tipico il pandoro?",
+"r": [
+"Verona",
+"Milano",
+"Venezia",
+"Bologna"
+]
+},
+{
+"id": 243,
+"c": "natale",
+"l": 1,
+"d": "In che giorno arriva la Befana?",
+"r": [
+"6 gennaio",
+"1 gennaio",
+"26 dicembre",
+"31 dicembre"
+]
+},
+{
+"id": 244,
+"c": "natale",
+"l": 1,
+"d": "Quale santo si festeggia il 26 dicembre?",
+"r": [
+"Santo Stefano",
+"San Silvestro",
+"San Nicola",
+"San Giuseppe"
+]
+},
+{
+"id": 245,
+"c": "natale",
+"l": 2,
+"d": "Dove fece il primo presepe San Francesco?",
+"r": [
+"A Greccio",
+"Ad Assisi",
+"A Betlemme",
+"A Gubbio"
+]
+},
+{
+"id": 246,
+"c": "natale",
+"l": 3,
+"d": "In che anno San Francesco fece il primo presepe?",
+"r": [
+"1223",
+"1100",
+"1350",
+"1492"
+]
+},
+{
+"id": 247,
+"c": "natale",
+"l": 2,
+"d": "In quale via di Napoli si fanno i famosi presepi?",
+"r": [
+"San Gregorio Armeno",
+"Via Toledo",
+"Spaccanapoli Nord",
+"Via Caracciolo"
+]
+},
+{
+"id": 248,
+"c": "natale",
+"l": 3,
+"d": "Chi ha scritto \"Tu scendi dalle stelle\"?",
+"r": [
+"Sant'Alfonso Maria de' Liguori",
+"San Francesco",
+"Giuseppe Verdi",
+"Giacomo Puccini"
+]
+},
+{
+"id": 249,
+"c": "natale",
+"l": 2,
+"d": "\"Astro del ciel\" è la versione italiana di...",
+"r": [
+"Stille Nacht (Silent Night)",
+"Jingle Bells",
+"White Christmas",
+"Adeste Fideles"
+]
+},
+{
+"id": 250,
+"c": "natale",
+"l": 3,
+"d": "In quale paese è nata \"Stille Nacht\"?",
+"r": [
+"Austria",
+"Germania",
+"Svizzera",
+"Inghilterra"
+]
+},
+{
+"id": 251,
+"c": "natale",
+"l": 1,
+"d": "Come si chiama la renna di Babbo Natale con il naso rosso?",
+"r": [
+"Rudolph",
+"Comet",
+"Dasher",
+"Blitzen"
+]
+},
+{
+"id": 252,
+"c": "natale",
+"l": 2,
+"d": "In quale città della Lapponia c'è il villaggio di Babbo Natale?",
+"r": [
+"Rovaniemi",
+"Oslo",
+"Helsinki",
+"Stoccolma"
+]
+},
+{
+"id": 253,
+"c": "natale",
+"l": 2,
+"d": "Da quale santo deriva la figura di Babbo Natale?",
+"r": [
+"San Nicola",
+"Santo Stefano",
+"San Francesco",
+"San Giovanni"
+]
+},
+{
+"id": 254,
+"c": "natale",
+"l": 2,
+"d": "Da quale paese viene la tradizione dell'albero di Natale?",
+"r": [
+"Germania",
+"Italia",
+"Spagna",
+"Grecia"
+]
+},
+{
+"id": 255,
+"c": "natale",
+"l": 1,
+"d": "Chi seguiva la stella cometa?",
+"r": [
+"I Re Magi",
+"I pastori di Roma",
+"Gli angeli",
+"I romani"
+]
+},
+{
+"id": 256,
+"c": "natale",
+"l": 1,
+"d": "Quali doni portano i Re Magi?",
+"r": [
+"Oro, incenso e mirra",
+"Oro, argento e bronzo",
+"Pane, vino e olio",
+"Latte, miele e farina"
+]
+},
+{
+"id": 257,
+"c": "natale",
+"l": 1,
+"d": "Come si chiamano i tre Re Magi?",
+"r": [
+"Gaspare, Melchiorre e Baldassarre",
+"Pietro, Paolo e Giovanni",
+"Matteo, Marco e Luca",
+"Giuseppe, Gioacchino e Zaccaria"
+]
+},
+{
+"id": 258,
+"c": "natale",
+"l": 1,
+"d": "Sotto quale pianta ci si bacia a Capodanno o a Natale?",
+"r": [
+"Il vischio",
+"L'agrifoglio",
+"Il pino",
+"La stella di Natale"
+]
+},
+{
+"id": 259,
+"c": "natale",
+"l": 3,
+"d": "Da quale paese viene la Stella di Natale?",
+"r": [
+"Messico",
+"Italia",
+"Cina",
+"Egitto"
+]
+},
+{
+"id": 260,
+"c": "natale",
+"l": 2,
+"d": "Di quale città è tipico il torrone?",
+"r": [
+"Cremona",
+"Siena",
+"Trieste",
+"Bari"
+]
+},
+{
+"id": 261,
+"c": "natale",
+"l": 1,
+"d": "Di quale città sono tipici gli struffoli?",
+"r": [
+"Napoli",
+"Milano",
+"Torino",
+"Trento"
+]
+},
+{
+"id": 262,
+"c": "natale",
+"l": 2,
+"d": "Quale pesce si mangia a Napoli la vigilia di Natale?",
+"r": [
+"Il capitone",
+"Il salmone",
+"Il tonno",
+"La trota"
+]
+},
+{
+"id": 263,
+"c": "natale",
+"l": 2,
+"d": "Come si chiama l'avaro protagonista del Canto di Natale di Dickens?",
+"r": [
+"Scrooge",
+"Grinch",
+"Oliver Twist",
+"Fagin"
+]
+},
+{
+"id": 264,
+"c": "natale",
+"l": 2,
+"d": "Chi sono i protagonisti di Una poltrona per due?",
+"r": [
+"Eddie Murphy e Dan Aykroyd",
+"Bud Spencer e Terence Hill",
+"Tom Hanks e Meg Ryan",
+"Jim Carrey e Steve Martin"
+]
+},
+{
+"id": 265,
+"c": "natale",
+"l": 1,
+"d": "Come si chiama il bambino di Mamma, ho perso l'aereo?",
+"r": [
+"Kevin",
+"Tommy",
+"Charlie",
+"Danny"
+]
+},
+{
+"id": 266,
+"c": "natale",
+"l": 1,
+"d": "Che cosa si apre ogni giorno di dicembre fino a Natale?",
+"r": [
+"Il calendario dell'Avvento",
+"I regali",
+"Il panettone",
+"Le finestre del presepe"
+]
+},
+{
+"id": 267,
+"c": "natale",
+"l": 1,
+"d": "Che cosa suonano i campanelli di Jingle Bells?",
+"r": [
+"Una slitta",
+"Una chiesa",
+"Un tram",
+"Un orologio"
+]
+},
+{
+"id": 268,
+"c": "natale",
+"l": 1,
+"d": "Di che colore è il vestito di Babbo Natale?",
+"r": [
+"Rosso e bianco",
+"Verde e oro",
+"Blu e argento",
+"Nero e giallo"
+]
+}
+]

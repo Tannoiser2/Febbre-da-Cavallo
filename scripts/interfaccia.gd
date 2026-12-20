@@ -911,7 +911,7 @@ func _crea_sala() -> void:
 	_opzione(dx, "versione", "Carte o token", [["carte", "carte"], ["token", "token"]], "carte")
 	_opzione(dx, "pista", "Pista", [["corta", 2], ["media", 4], ["lunga", 6]], 4)
 	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
-	_opzione(dx, "corsa_dado", "Corsa al dado", [["sì", true], ["no", false]], true)
+	_opzione(dx, "sfida", "Corsa al dado", [["sì", "dadi"], ["quiz sul film", "quiz"], ["no", "no"]], "dadi")
 	_opzione(dx, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
 	_opzione(dx, "libera", "Puntate", [["pile di talloncini", false], ["libere (10 quote a testa)", true]], false)
 	_opzione(dx, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)
@@ -1126,6 +1126,82 @@ func mostra_carta(k: int, sotto: bool) -> void:
 	tw.tween_property(t, "scale", Vector2(0.05, 0.05), 0.25)
 	tw.tween_callback(t.queue_free)
 	await get_tree().create_timer(1.8 / velocita).timeout
+
+# ------------------------------------------------------------------ quiz sul film
+var quiz_box: PanelContainer
+var _quiz_risposte := []
+var _quiz_sbagli: Label
+
+## Pannello della domanda al centro dello schermo, con le quattro risposte in due file
+func mostra_quiz(q: Dictionary) -> void:
+	togli_quiz()
+	var vp := get_viewport_rect().size
+	quiz_box = PanelContainer.new()
+	quiz_box.add_theme_stylebox_override("panel", stile(CREMA, ROSSO, 26, 7))
+	quiz_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lar := minf(vp.x * 0.64, 1250.0)
+	quiz_box.custom_minimum_size = Vector2(lar, 0)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	quiz_box.add_child(v)
+	var liv: int = int(q.get("l", 1))
+	var t := etichetta("QUIZ  -  DOMANDA %s  (+%d)" % [["", "FACILE", "MEDIA", "DIFFICILE"][liv], liv], f_titolo, 40, ROSSO)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var d := etichetta(str(q["d"]), f_medio, 46, SCURO)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.custom_minimum_size = Vector2(lar - 60, 0)
+	v.add_child(d)
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 12)
+	v.add_child(g)
+	_quiz_risposte = []
+	for i in 4:
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", stile(Color.WHITE, Color("#8a5a2a"), 16, 4))
+		p.custom_minimum_size = Vector2((lar - 80) / 2.0, 84)
+		var l := etichetta(str(q["r"][i]), f_medio, 34, SCURO)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2((lar - 120) / 2.0, 0)
+		p.add_child(l)
+		g.add_child(p)
+		_quiz_risposte.append(p)
+	_quiz_sbagli = etichetta("", f_testo, 28, Color("#8a2a2a"))
+	_quiz_sbagli.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quiz_sbagli.custom_minimum_size = Vector2(lar - 60, 0)
+	_quiz_sbagli.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_quiz_sbagli)
+	add_child(quiz_box)
+	quiz_box.reset_size()
+	quiz_box.position = Vector2((vp.x - quiz_box.size.x) / 2.0, maxf(20.0, vp.y * 0.16))
+	quiz_box.pivot_offset = quiz_box.size / 2.0
+	quiz_box.scale = Vector2(0.2, 0.2)
+	create_tween().tween_property(quiz_box, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func quiz_sbagliato(i: int, nomi: Array) -> void:
+	if not is_instance_valid(quiz_box):
+		return
+	if i >= 0 and i < _quiz_risposte.size():
+		_quiz_risposte[i].add_theme_stylebox_override("panel", stile(Color("#f3c4c4"), Color("#b8202a"), 16, 4))
+	_quiz_sbagli.text = "Hanno sbagliato: " + ", ".join(nomi)
+
+func quiz_soluzione(giusta: int, vince: String) -> void:
+	if not is_instance_valid(quiz_box):
+		return
+	if giusta >= 0 and giusta < _quiz_risposte.size():
+		_quiz_risposte[giusta].add_theme_stylebox_override("panel", stile(Color("#c9f0c2"), Color("#2a8a3a"), 16, 6))
+	_quiz_sbagli.text = ("Ha indovinato " + vince + "!") if vince != "" else "Nessuno ha indovinato."
+	_quiz_sbagli.add_theme_color_override("font_color", Color("#1f6a2a") if vince != "" else Color("#8a2a2a"))
+
+func togli_quiz() -> void:
+	if is_instance_valid(quiz_box):
+		quiz_box.queue_free()
+	quiz_box = null
 
 func imposta_opzione(chiave: String, valore) -> void:
 	for b in sala_opzioni.get(chiave, []):

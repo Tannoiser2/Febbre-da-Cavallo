@@ -100,6 +100,19 @@ Regole comuni alle due versioni:
 - un cavallo spostato da un effetto esegue la carta (o il token) della casella dove finisce **solo** con l'opzione
   **Effetto multiplo**.
 
+## Quiz sul film
+
+Opzione **Corsa al dado: quiz sul film** nella sala d'attesa: al posto della corsa al dado (anche quella del "?")
+compare una domanda sulla TV e su tutti i telefoni. Chi risponde giusto per primo sceglie: muovere un cavallo attivo
+di 1, 2 o 3 caselle (secondo la difficoltà della domanda), far superare a un cavallo attivo quello che ha davanti
+(il cavallo mosso o fatto superare poi si disattiva, come in una mossa normale), risvegliare un cavallo disattivo o
+mandarne a riposare uno attivo. Chi sbaglia non può più rispondere a quella domanda; dopo 30 secondi (o con
+"Decidi tu") non vince nessuno.
+
+Le domande sono in `data/quiz.json` (269: 89 sul film, le altre su ippica, cavalli, cinema italiano, Roma, anni
+Settanta e Natale), generate da `tools/domande_quiz.py`, dove si possono correggere o aggiungere. Non si ripetono
+finché non sono uscite tutte, anche da una serata all'altra.
+
 ## Puntate libere
 
 Opzione **Puntate** nella sala d'attesa: al posto delle pile di talloncini ogni giocatore distribuisce dal telefono

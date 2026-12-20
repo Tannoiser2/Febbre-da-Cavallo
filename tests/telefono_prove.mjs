@@ -95,6 +95,11 @@ const y5 = await tel[0].evaluate(() => document.querySelector('.cavalli.otto').g
 console.log('cavalli fermi con la pista:', y5, y5 === y1 ? 'OK' : 'SI SPOSTANO');
 const sc = await tel[0].evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
 console.log('altezza pagina / finestra:', sc, sc[0] <= sc[1] ? 'OK, niente scorrimento' : 'SCORRE');
+const qz = { d: 'Quale cavallo citato nel film ha il nome di una famosa canzone napoletana?', r: ["'O Sole Mio", 'Uragano', 'King', 'Soldatino'], l: 2, sbagliati: [], sbagliati_uid: [], giusta: -1, vince: '' };
+await scena({ fase: 'corsa', frase: qz.d, quiz: qz, domanda: { id: 11, per: 'io', tipo: 'quiz', titolo: qz.d, opzioni: qz.r.map((t, k) => ({ k, t, ok: true })) } }, '8_quiz');
+const y6 = await tel[0].evaluate(() => document.querySelector('.cavalli.otto').getBoundingClientRect().top);
+console.log('cavalli fermi col quiz:', y6, y6 === y1 ? 'OK' : 'SI SPOSTANO');
+await scena({ fase: 'corsa', frase: 'Risposta giusta!', quiz: Object.assign({}, qz, { giusta: 0, vince: 'Zia Rosa (Gabriella)' }), domanda: {} }, '9_quiz_soluzione');
 // in orizzontale
 await tel[0].setViewportSize({ width: 844, height: 390 });
 await scena({ fase: 'corsa', di_turno: 'io', frase: 'Muovi il tuo cavallo!', domanda: { id: 7, per: 'io', tipo: 'cavallo', titolo: 'Quale cavallo muovi di 4?', opzioni: [0,1,2,3,4,5,6,7].map((k) => ({ k: String(k), ok: [0, 2, 5].includes(k) })), anteprime: { 0: ant, 2: ant, 5: ant } } }, '6_orizzontale');

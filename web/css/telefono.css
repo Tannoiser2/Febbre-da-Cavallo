@@ -256,3 +256,11 @@ body.lampo::after { content: ''; position: fixed; inset: 0; background: #fff; po
 .unica .centro .pistina .mappa.oriz { height: auto; width: 100%; max-height: 100%; }
 .cavallo.otto { border-color: var(--col) !important; }
 .cavallo.otto.spento { border-color: #9a8f80 !important; }
+/* quiz sul film */
+.quiz { display: flex; flex-direction: column; gap: 10px; justify-content: center; height: 100%; }
+.quiz .qd { background: #fffdf6; color: var(--scuro); border: 3px solid var(--giallo); border-radius: 14px; padding: 10px 12px; font-size: 21px; font-weight: 700; text-align: center; line-height: 1.2; }
+.quiz .qr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiz .qr button { min-height: 64px; font-family: 'Barlow'; font-weight: 700; font-size: 18px; line-height: 1.15; padding: 6px 8px; background: #fff; color: var(--scuro); border: 3px solid #8a5a2a; }
+.quiz .qr button.giusta { background: #c9f0c2 !important; border-color: #2a8a3a !important; color: #1f4a1f !important; opacity: 1; }
+.quiz .qr button.no { opacity: .45; }
+.quiz .qr button:disabled:not(.giusta):not(.no) { background: #f3ede2 !important; color: var(--scuro) !important; opacity: 1; }

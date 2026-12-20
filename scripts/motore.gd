@@ -19,6 +19,7 @@ var cfg := {
 	"posta": 10.0,          # euro a testa per corsa (15 con i token)
 	"token_sempre": false,  # (non più nel menu) true: i token sulla pista scattano anche senza pallino verde
 	"corsa_dado": true,     # a volte più dadi e corsa a prenderli
+	"quiz": false,          # al posto della corsa al dado una domanda sul film: chi risponde giusto per primo sceglie un effetto
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
 	"versione": "carte",    # "carte" (predefinita) oppure "token"
@@ -37,6 +38,9 @@ var n_corsa := 0
 var n_turno := 0
 var salta_prossimo := false
 var in_corsa_dado := false
+var quiz_attuale := {}       # la domanda in corso (per la TV e i telefoni)
+var quiz_usati := []
+var _quiz_giusta := -1         # id delle domande già uscite: non si ripetono finché non sono uscite tutte
 var dadi_corsa := []        # corsa al dado: i dadi in palio e chi li ha presi (per i telefoni)
 var corsa_per_tutti := false   # il "?" chiede la corsa al dado per tutti i giocatori, alla fine del turno
 var cella_interrogativo := -1
@@ -315,7 +319,10 @@ func in_pista(c: Dictionary) -> bool:
 func gioca_turno() -> void:
 	n_turno += 1
 	if _corsa_al_dado_ora():
-		await corsa_al_dado()
+		if cfg.get("quiz", false):
+			await quiz()
+		else:
+			await corsa_al_dado()
 	else:
 		var uid := estrai_giocatore()
 		giro.append(uid)
@@ -340,7 +347,10 @@ func gioca_turno() -> void:
 		await esegui_mossa(uid, faccia)
 	while corsa_per_tutti and vincitore < 0:
 		corsa_per_tutti = false
-		await corsa_al_dado(true)
+		if cfg.get("quiz", false):
+			await quiz()
+		else:
+			await corsa_al_dado(true)
 		# risolta la corsa al dado, il "?" torna subito nel sacchetto
 		if cella_interrogativo >= 0 and token.get(cella_interrogativo, "") == "sorpresa":
 			token.erase(cella_interrogativo)
@@ -435,6 +445,135 @@ func corsa_al_dado(tutti := false) -> void:
 		await esegui_mossa(uid, p[1])
 	in_corsa_dado = false
 	dadi_corsa = []
+
+# ------------------------------------------------------------------ quiz sul film
+static var _domande: Array = []
+
+static func domande_quiz() -> Array:
+	if _domande.is_empty():
+		var f := FileAccess.open("res://data/quiz.json", FileAccess.READ)
+		if f:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Array:
+				_domande = j
+	return _domande
+
+## Una domanda non ancora uscita (finite tutte si ricomincia). Le risposte vengono mescolate.
+func pesca_domanda() -> Dictionary:
+	var tutte := domande_quiz()
+	if tutte.is_empty():
+		return {}
+	var nuove := tutte.filter(func(q): return not quiz_usati.has(int(q["id"])))
+	if nuove.is_empty():
+		quiz_usati = []
+		nuove = tutte
+	var q: Dictionary = nuove[randi() % nuove.size()]
+	quiz_usati.append(int(q["id"]))
+	var ordine := [0, 1, 2, 3]
+	ordine.shuffle()
+	var r := []
+	for i in ordine:
+		r.append(q["r"][i])
+	return {"id": int(q["id"]), "d": q["d"], "r": r, "giusta": ordine.find(0), "l": int(q["l"]), "c": q["c"]}
+
+const LIVELLI_QUIZ := ["", "facile", "media", "difficile"]
+
+## Al posto della corsa al dado: una domanda per tutti. Chi risponde giusto per primo sceglie un effetto;
+## chi sbaglia non può più rispondere a quella domanda.
+func quiz() -> void:
+	var q := pesca_domanda()
+	if q.is_empty():
+		await corsa_al_dado()
+		return
+	quiz_attuale = {"d": q["d"], "r": q["r"], "l": q["l"], "sbagliati": [], "sbagliati_uid": [], "giusta": -1, "vince": ""}
+	_quiz_giusta = q["giusta"]   # resta qui: lo stato che va ai telefoni non deve contenere la risposta
+	in_corsa_dado = false
+	cambiato.emit()
+	await v.dici("Domanda %s! Chi risponde giusto per primo può muovere un cavallo di %d." % [LIVELLI_QUIZ[q["l"]], q["l"]], "suspense")
+	await v.quiz_mostra(quiz_attuale)
+	var liberi := []
+	for g in giocatori:
+		liberi.append(g["uid"])
+	var op := []
+	for i in 4:
+		op.append({"k": i, "t": q["r"][i], "ok": true})
+	var vince := ""
+	while liberi.size() and vincitore < 0:
+		var r: Dictionary = await _chiedi(liberi, "quiz", q["d"], op,
+			{"sotto": "Rispondi prima degli altri!", "scopo": "quiz", "corsa": true, "quiz": true, "liv": q["l"]})
+		if str(r.get("uid", "")) == "":
+			break      # tempo scaduto
+		if int(r["k"]) == q["giusta"]:
+			vince = r["uid"]
+			break
+		liberi.erase(r["uid"])
+		quiz_attuale["sbagliati"].append(nome_g(r["uid"]))
+		quiz_attuale["sbagliati_uid"].append(r["uid"])
+		cambiato.emit()
+		await v.quiz_sbagliato(r["uid"], int(r["k"]))
+	quiz_attuale["giusta"] = q["giusta"]
+	quiz_attuale["vince"] = nome_g(vince) if vince != "" else ""
+	cambiato.emit()
+	await v.quiz_soluzione(quiz_attuale, vince)
+	if vince != "":
+		di_turno = vince
+		cambiato.emit()
+		await _premio_quiz(vince, q["l"])
+	quiz_attuale = {}
+	di_turno = ""
+	cambiato.emit()
+
+## Chi ha indovinato sceglie: muovere un cavallo attivo di N (N = difficoltà), far superare a un cavallo attivo
+## quello davanti, risvegliare un cavallo disattivo o mandarne a riposare uno attivo. Il cavallo mosso
+## o fatto superare poi si disattiva, come in una mossa normale.
+func _premio_quiz(uid: String, liv: int) -> void:
+	var attivi := []
+	var dormono := []
+	for c in cavalli:
+		if c["zoppo"]:
+			continue
+		if c["attivo"]:
+			attivi.append(c["id"])
+		else:
+			dormono.append(c["id"])
+	var mobili := []
+	for k in attivi:
+		if mosse(k, liv, false).size():
+			mobili.append(k)
+	var op := [
+		{"k": "muovi", "t": "Muovi un cavallo di %d" % liv, "ok": mobili.size() > 0},
+		{"k": "supera", "t": "Fai superare un cavallo", "ok": attivi.size() > 0},
+		{"k": "attiva", "t": "Risveglia un cavallo", "ok": dormono.size() > 0},
+		{"k": "disattiva", "t": "Manda a riposare un cavallo", "ok": attivi.size() > 0},
+	]
+	if not op.any(func(o): return o["ok"]):
+		await v.dici("Bravo %s, ma non c'è niente da fare con i cavalli!" % nome_g(uid), "pensa")
+		return
+	var r: Dictionary = await _chiedi([uid], "scelta", "Hai indovinato! Che cosa fai?", op, {"scopo": "premio_quiz"})
+	match str(r["k"]):
+		"muovi":
+			await esegui_mossa(uid, {"n": liv, "v": false})
+		"supera":
+			var k: int = attivi[0]
+			if attivi.size() > 1:
+				k = await chiedi_cavallo(uid, "Quale cavallo fai superare?", attivi, "supera")
+			await _supera(uid, k)
+			cavalli[k]["attivo"] = false
+			await v.aggiorna()
+			await _controlla_ripristino()
+		"attiva":
+			var k2: int = dormono[0]
+			if dormono.size() > 1:
+				k2 = await chiedi_cavallo(uid, "Quale cavallo risvegli?", dormono, "attiva")
+			cavalli[k2]["attivo"] = true
+			await v.aggiorna()
+			await v.dici(Dati.nome(k2) + " si risveglia!", "festeggia")
+		"disattiva":
+			var k3: int = await chiedi_cavallo(uid, "Quale cavallo mandi a riposare?", attivi, "disattiva")
+			cavalli[k3]["attivo"] = false
+			await v.aggiorna()
+			await v.dici(Dati.nome(k3) + " si fa una pennichella.", "ride")
+			await _controlla_ripristino()
 
 ## Le mosse possibili per un cavallo con n passi: {"avanti": dest, "indietro": dest}.
 ## Indietro solo se la faccia del dado è "+N -N".
@@ -1157,6 +1296,14 @@ func scelta_automatica(d: Dictionary, uid: String):
 		for t in pile[g["pila"]]:
 			valore[t["c"]] += t["q"]
 	match d.get("scopo", ""):
+		"quiz":
+			# i finti rispondono giusto un po' più della metà delle volte
+			return _quiz_giusta if randf() < 0.55 else (_quiz_giusta + 1 + randi() % 3) % 4
+		"premio_quiz":
+			for pref in ["muovi", "supera", "attiva", "disattiva"]:
+				for o in ok:
+					if o["k"] == pref:
+						return pref
 		"puntate":
 			var q := [0, 0, 0, 0, 0, 0, 0, 0]
 			var preferiti := [randi() % 8, randi() % 8, randi() % 8]
@@ -1197,7 +1344,7 @@ func stato_pubblico() -> Dictionary:
 		"fase": fase, "corsa": n_corsa, "turno": n_turno, "giocatori": gs, "cavalli": cs,
 		"di_turno": di_turno, "nome_turno": nome_g(di_turno) if di_turno != "" else "",
 		"dado": dado_attuale, "domanda": domanda, "vincitore": vincitore, "risultati": risultati,
-		"cfg": cfg, "quota": quota_euro(), "salta": salta_prossimo, "dadi_corsa": dadi_corsa, "in_corsa_dado": in_corsa_dado,
+		"cfg": cfg, "quota": quota_euro(), "salta": salta_prossimo, "dadi_corsa": dadi_corsa, "in_corsa_dado": in_corsa_dado, "quiz": quiz_attuale,
 	}
 
 ## Talloncini segreti di un giocatore
@@ -1214,10 +1361,11 @@ func segreto(uid: String) -> Dictionary:
 func salva() -> Dictionary:
 	return {"cfg": cfg, "fase": fase, "giocatori": giocatori, "cavalli": cavalli, "token": token, "sacchetto": sacchetto,
 		"pile": pile, "n_corsa": n_corsa, "n_turno": n_turno, "salta": salta_prossimo, "ultimo": ultimo_uid, "giro": giro,
-		"mazzo": mazzo, "extra": extra_montepremi, "pezzi": pista.pezzi}
+		"mazzo": mazzo, "extra": extra_montepremi, "pezzi": pista.pezzi, "quiz_usati": quiz_usati}
 
 func carica(s: Dictionary) -> void:
 	cfg.merge(s["cfg"], true)
+	quiz_usati = s.get("quiz_usati", [])
 	if s.has("pezzi") and carte():
 		pista = Pista.new(0, 3, s["pezzi"])
 	else:

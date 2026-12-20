@@ -64,6 +64,9 @@ func _ready() -> void:
 	ui.bt_effetti.text = "Effetti: " + ("sì" if effetti_attivi else "no")
 	rete.effetti(effetti_attivi)
 	imposta_disposizione("sotto" if rete.carica("fdc_disposizione") == "sotto" else "destra")
+	var qu = JSON.parse_string(rete.carica("fdc_quiz")) if rete.carica("fdc_quiz") != "" else null
+	if qu is Array:
+		m.quiz_usati = qu.map(func(x): return int(x))
 	if rete.web:
 		# ogni volta che si apre la TV la stanza è nuova (codice nuovo): i telefoni della serata
 		# precedente restano fuori. Solo "Riprendi" torna alla stanza della corsa interrotta.
@@ -208,6 +211,10 @@ func _comando(nome: String, valore) -> void:
 					m.cfg["token_sempre"] = bool(v)
 				"corsa_dado":
 					m.cfg["corsa_dado"] = bool(v)
+				"sfida":
+					# corsa al dado, oppure al suo posto il quiz sul film, oppure niente
+					m.cfg["corsa_dado"] = str(v) != "no"
+					m.cfg["quiz"] = str(v) == "quiz"
 				"velocita":
 					imposta_velocita(float(v))
 				"cattiva":
@@ -345,16 +352,24 @@ func chiedi(d: Dictionary) -> Dictionary:
 		var g := m.trova(uid)
 		if g.get("bot", false):
 			var ritardo := randf_range(1.6, 4.0) if corsa else randf_range(0.7, 1.8)
+			if d["tipo"] == "quiz":
+				ritardo = randf_range(4.0, 12.0)
 			get_tree().create_timer(ritardo / veloce).timeout.connect(_risposta_bot.bind(d["id"], uid))
 	var t0 := Time.get_ticks_msec()
 	var sollecito := false
 	var limite := 25.0 if corsa else 90.0
+	if d["tipo"] == "quiz":
+		limite = 30.0
 	while _risposta.is_empty():
 		await get_tree().process_frame
 		var passato := (Time.get_ticks_msec() - t0) / 1000.0
 		if not sollecito and passato > limite * 0.5 and d["tipo"] != "pila":
 			sollecito = true
 			vista.dici(Dati.frase("aspetta", {"g": m.nome_g(d["per"][0])}), "aspetta")
+		if d["tipo"] == "quiz" and (_forza or passato > limite):
+			# al quiz nessuno risponde al posto tuo: tempo scaduto (o "Decidi tu") e non vince nessuno
+			_risposta = {"uid": "", "k": -1}
+			break
 		if _forza or passato > limite or (auto and passato > 8.0):
 			var uid: String = d["per"][randi() % d["per"].size()]
 			_risposta = {"uid": uid, "k": m.scelta_automatica(d, uid)}
@@ -425,3 +440,5 @@ func _salva_punto() -> void:
 	_ultimo_turno_salvato = m.n_turno
 	var s := {"fase": "corsa", "codice": rete.codice, "motore": m.salva()}
 	rete.salva("fdc_partita", JSON.stringify(s))
+	# le domande del quiz già uscite valgono anche per le serate successive
+	rete.salva("fdc_quiz", JSON.stringify(m.quiz_usati))

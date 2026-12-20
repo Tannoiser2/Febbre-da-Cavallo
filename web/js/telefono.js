@@ -342,7 +342,9 @@ function domanda() {
 function corpoDomanda(d) {
   let corpo = '';
   const op = d.opzioni || [];
-  if (d.tipo === 'tira') {
+  if (d.tipo === 'quiz') {
+    corpo = quizCentro(S.quiz && S.quiz.d ? S.quiz : { d: d.titolo, r: op.map((o) => o.t), giusta: -1 }, true);
+  } else if (d.tipo === 'tira') {
     corpo = `<button class="verde grande" data-k="tira">TIRA IL DADO!</button>`;
   } else if (d.tipo === 'cavallo') {
     corpo = '';
@@ -395,13 +397,30 @@ function risultato() {
 function gialla(titolo, sotto = '') {
   return `<div class="gialla"><div class="g1">${esc(titolo)}</div>${sotto ? `<div class="g2">${esc(sotto)}</div>` : ''}</div>`;
 }
+// Quiz: la domanda e le quattro risposte (si toccano solo quando si può rispondere)
+const LIVELLI = ['', 'facile', 'media', 'difficile'];
+function quizCentro(qz, attivo) {
+  return `<div class="quiz"><div class="qd">${esc(qz.d)}</div><div class="qr">${(qz.r || []).map((t, i) => {
+    const cls = qz.giusta >= 0 ? (i === qz.giusta ? 'giusta' : 'no') : '';
+    return `<button class="${cls}" ${attivo && qz.giusta < 0 ? `data-k="${i}"` : 'disabled'}>${esc(t)}</button>`;
+  }).join('')}</div></div>`;
+}
+
 function schermataCorsa(dd) {
   const fatto = dd && inviato === dd.id;
   const cd = corsaDado(dd);
+  const qz = S.quiz && S.quiz.d && !(dd && dd.tipo !== 'quiz') ? S.quiz : null;
   // cavalli() va chiamato per primo: sceglie il cavallo da guardare sulla pista
   const sotto = cavalli(dd);
   let g, centro = '';
-  if (cd) {
+  if (qz && !cd) {
+    const mio = dd && dd.tipo === 'quiz' && !fatto;
+    const sbagliato = (qz.sbagliati_uid || []).includes(uid);
+    const sotto = qz.giusta >= 0 ? (qz.vince ? `Ha indovinato ${qz.vince}!` : 'Nessuno ha indovinato.')
+      : (mio ? 'Rispondi prima degli altri!' : (sbagliato ? 'Hai sbagliato: aspetta gli altri...' : 'Aspetta...'));
+    g = gialla(`Quiz: domanda ${LIVELLI[qz.l] || ''} (+${qz.l})`, sotto);
+    centro = quizCentro(qz, mio);
+  } else if (cd) {
     g = gialla('Corsa al dado!', 'Il pallino verde fa pescare; con +N -N puoi anche tornare indietro. Chi prende per primo gioca per ultimo.');
     centro = cd;
   } else if (fatto) {

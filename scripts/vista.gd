@@ -186,6 +186,29 @@ func svela(ris: Array) -> void:
 		await _attendi(0.9)
 	main.invia_tutti_i_segreti()
 
+# ------------------------------------------------------------------ quiz
+func quiz_mostra(q: Dictionary) -> void:
+	ui.mostra_quiz(q)
+	rete.suono("ding")
+	# il cronista legge la domanda mentre si risponde dal telefono
+	commenta(str(q["d"]), "pensa")
+
+func quiz_sbagliato(uid: String, k: int) -> void:
+	ui.quiz_sbagliato(k, m.quiz_attuale.get("sbagliati", []))
+	rete.suono("ahi")
+	commenta(m.nome_g(uid) + " sbaglia!", "ride")
+
+func quiz_soluzione(q: Dictionary, vince: String) -> void:
+	ui.quiz_soluzione(int(q["giusta"]), m.nome_g(vince) if vince != "" else "")
+	var giusta: String = str(q["r"][int(q["giusta"])])
+	if vince != "":
+		rete.suono("vittoria")
+		await dici("Risposta giusta: %s! Brav%s %s!" % [giusta, "a" if m.nome_g(vince).begins_with("Nonna") or m.nome_g(vince).begins_with("Zia") else "o", m.nome_g(vince)], "festeggia")
+	else:
+		await dici("Nessuno ci ha preso! La risposta era: %s." % giusta, "triste")
+	await _attendi(1.2)
+	ui.togli_quiz()
+
 # ------------------------------------------------------------------ domande ai telefoni
 func mostra_domanda(d: Dictionary) -> void:
 	var chi := []
@@ -202,6 +225,9 @@ func mostra_domanda(d: Dictionary) -> void:
 			return
 		"prendi":
 			ui.sotto_banner("Presto! Prendi un dado dal telefono")
+			return
+		"quiz":
+			ui.sotto_banner("Rispondete dal telefono: vince il più veloce!")
 			return
 		"tira":
 			ui.sotto_banner(chi[0] + ", tira il dado dal telefono!")

@@ -21,3 +21,6 @@ func token_sposta(_da: int, _a: int, _tipo: String) -> void: pass
 func zoppo(_cid: int, _fuori: bool) -> void: pass
 func arrivo(_cid: int) -> void: pass
 func svela(_ris: Array) -> void: pass
+func quiz_mostra(_q: Dictionary) -> void: pass
+func quiz_sbagliato(_uid: String, _k: int) -> void: pass
+func quiz_soluzione(_q: Dictionary, _vince: String) -> void: pass
