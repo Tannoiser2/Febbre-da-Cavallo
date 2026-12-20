@@ -14,9 +14,10 @@ h1, h2, h3, .titolo { font-family: 'Bangers', sans-serif; font-weight: normal; l
 .testata .riga1 { display: flex; align-items: center; gap: 10px; }
 .testata img.titolo { flex: 1 1 auto; min-width: 0; width: 70%; max-width: 330px; margin: 0 auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
 .testata .riga1 .mio-ritratto { width: 64px !important; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
-.testata .io { display: flex; align-items: baseline; gap: 10px; width: 100%; min-width: 0; }
-.testata .io .nome { flex: 1 1 auto; min-width: 0; font-family: 'Bangers'; font-size: 26px; color: var(--giallo); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.testata .io .stanza { flex: none; color: var(--crema); font-size: 14px; opacity: .8; }
+.testata .io { position: relative; width: 100%; min-width: 0; padding: 0 44px; }
+.testata .io .nome { display: block; text-align: center; font-family: 'Bangers'; font-size: 26px; color: var(--giallo); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.testata .io .nome small { font-family: 'Barlow'; font-size: 18px; color: var(--crema); }
+.testata .io .stanza { position: absolute; right: 0; top: 6px; color: var(--crema); font-size: 14px; opacity: .8; }
 .testata .chi { margin-left: auto; text-align: right; color: var(--crema); font-size: 17px; line-height: 1.1; }
 .mio-ritratto { width: 64px !important; height: 64px; border-radius: 10px; border: 3px solid var(--giallo); flex: none; }
 .ritratti { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 10px; }

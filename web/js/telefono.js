@@ -34,10 +34,13 @@ function testata() {
   const io = S?.giocatori?.find((g) => g.uid === uid);
   const rit = io?.ritratto || ritratto || '';
   const src = foto || (rit ? `img/ritratti/${esc(rit)}.webp` : '');
-  const chi = io ? io.nome : nome;
+  // dalla TV il nome arriva già come "Nome (Personaggio)"; se manca il personaggio lo aggiungo
+  const base = io ? String(io.nome).split(' (')[0] : nome;
+  const pers = (io && String(io.nome).includes(' (')) ? String(io.nome).split(' (')[1].replace(/\)$/, '') : (RITRATTI.find((x) => x[0] === rit)?.[1] || '');
+  const chi = base;
   return `<div class="testata"><div class="riga1">${src && (io || foto) ? `<img class="mio-ritratto" src="${src}" alt="">` : ''}
     <img class="titolo" src="img/titolo.webp" alt="Febbre da Cavallo"></div>
-    ${chi && io ? `<div class="io"><span class="nome">${esc(chi)}</span>${codice ? `<span class="stanza">${esc(codice)}</span>` : ''}</div>` : ''}</div>`;
+    ${chi && io ? `<div class="io"><span class="nome">${esc(chi)}${pers ? ` <small>(${esc(pers)})</small>` : ''}</span>${codice ? `<span class="stanza">${esc(codice)}</span>` : ''}</div>` : ''}</div>`;
 }
 
 // ------------------------------------------------------------------ selfie al posto del personaggio
@@ -258,21 +261,6 @@ function mappa(m, tocca = true, cav = null) {
     if (c.cav) sopra += `<circle cx="${x + LANE / 2}" cy="${y + h / 2}" r="17" fill="${c.cav}" stroke="${c.io ? '#fff' : '#000'}" stroke-width="${c.io ? 5 : 2}" pointer-events="none"/>`;
     if (scelta) sopra += `<text x="${x + LANE / 2}" y="${y + h / 2 + 12}" text-anchor="middle" font-family="Bangers" font-size="34" fill="#b0002a" pointer-events="none">${c.n}</text>`;
   }
-  // la curva: un riquadro centrato con la scritta CURVA in verticale lungo tutte le sue caselle
-  curve.sort((p, q) => p[0] - q[0]);
-  const tratti = [];
-  for (const [a, b] of curve) {
-    const u = tratti[tratti.length - 1];
-    if (u && a <= u[1] + 0.01) u[1] = Math.max(u[1], b); else tratti.push([a, b]);
-  }
-  for (const [a, b] of tratti) {
-    const y1 = Y(b) + off, y2 = Y(a) + off, hh = y2 - y1;
-    if (hh < 40) continue;
-    const cx = PAD + LANE * 1.5, cy = (y1 + y2) / 2, bw = 34, bh = hh - 10;
-    const fs = Math.min(30, bh / 4.2);
-    svg += `<rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="#fffdf6" fill-opacity="0.82" stroke="#6b4a2a" stroke-width="2" pointer-events="none"/>
-      <text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="${fs}" letter-spacing="${fs * 0.35}" fill="#6b4a2a" pointer-events="none">CURVA</text>`;
-  }
   svg += sopra;
   // un token o una carta per colonna, sul prato a destra della pista
   const visti = [];
@@ -286,6 +274,22 @@ function mappa(m, tocca = true, cav = null) {
     } else {
       svg += `<image href="img/token/${esc(t.tok)}.webp" x="${xs + 20}" y="${t.y - 50}" width="100" height="100" pointer-events="none"/>`;
     }
+  }
+  // la curva: un riquadro centrato con la scritta CURVA in verticale lungo tutte le sue caselle
+  curve.sort((p, q) => p[0] - q[0]);
+  const tratti = [];
+  for (const [a, b] of curve) {
+    const u = tratti[tratti.length - 1];
+    if (u && a <= u[1] + 0.01) u[1] = Math.max(u[1], b); else tratti.push([a, b]);
+  }
+  for (const [a, b] of tratti) {
+    const y1 = Y(b) + off, y2 = Y(a) + off, hh = y2 - y1;
+    if (hh < 40) continue;
+    // fuori dalla pista, nella colonna delle carte (in curva le carte non ci sono)
+    const cx = PAD * 2 + LANE * 3 + SIDE / 2, cy = (y1 + y2) / 2, bw = 40, bh = hh - 10;
+    const fs = Math.min(30, bh / 4.2);
+    svg += `<rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="#fffdf6" stroke="#6b4a2a" stroke-width="2" pointer-events="none"/>
+      <text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="${fs}" letter-spacing="${fs * 0.35}" fill="#6b4a2a" pointer-events="none">CURVA</text>`;
   }
   svg += `</svg>`;
   return svg;

@@ -85,7 +85,7 @@ const ks = Object.values(az || {}).map((x) => x.k);
 console.log('risposte puntate:', ks, ks.every((k) => k.length <= 12) ? 'OK' : 'TROPPO LUNGHE');
 await tel[0].screenshot({ path: `${out}/3b_inviato.png` });
 const celle = [];
-for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: r >= 9 || r <= 1, tok: (l === 0 && r % 4 === 2) ? r % 30 : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
+for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: r >= 8 || r <= 1, tok: (l === 0 && (r === 3 || r === 6)) ? r : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
 const ant = { lo: 0, hi: 12, celle, arrivo: false };
 await scena({ fase: 'corsa', di_turno: 'io', domanda: { id: 6, per: 'io', tipo: 'cavallo', titolo: 'Quale cavallo muovi di 4?', opzioni: [0,1,2,3,4,5,6,7].map((k) => ({ k: String(k), ok: [0, 2, 5].includes(k) })), anteprime: { 0: ant, 2: ant, 5: ant } } }, '4_muovi');
 console.log('ok');
