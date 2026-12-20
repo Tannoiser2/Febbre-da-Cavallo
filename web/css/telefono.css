@@ -193,3 +193,66 @@ body.lampo::after { content: ''; position: fixed; inset: 0; background: #fff; po
 .tasto-tal.grigio { background: #7a6a5a; }
 .selfie { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
 .selfie img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid var(--giallo); }
+
+/* ======== schermata unica della corsa: sopra le informazioni, al centro ciò che cambia, sotto i cavalli ======== */
+#app.pieno { height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 8px; }
+.unica { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.unica .cronista.fisso { flex: none; margin-top: 0; }
+.unica .gialla { flex: none; margin: 4px 0 6px; }
+.unica .centro { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; overflow: hidden; }
+.unica .centro .grande { margin: 0; }
+.unica .centro .pistina { height: 100%; display: flex; justify-content: center; }
+.unica .centro .pistina .mappa { height: 100%; width: auto; max-width: 100%; max-height: none; }
+.unica .corsadado { position: static; inset: auto; background: none; z-index: auto; padding: 0; }
+.unica .corsadado h1 { font-size: 34px; margin: 0; }
+.unica .corsadado p { font-size: 18px; margin: 2px 0 6px; }
+.unica .corsadado .dadi { gap: 10px; margin: 0; }
+.unica .corsadado .dado { width: 84px; height: 84px; font-size: 56px; border-radius: 16px; }
+.unica .corsadado .dado.doppio { font-size: 32px; }
+.unica .corsadado .dado:disabled { opacity: .45; }
+.cavalli.otto { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0 4px; }
+.cavallo.otto { position: relative; height: 60px; min-width: 0; padding: 4px 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border-width: 3px; border-radius: 10px; }
+.cavallo.otto .col { position: absolute; left: 4px; top: 4px; width: 11px; height: 11px; border-width: 1px; }
+.cavallo.otto .nc { display: block; max-width: 100%; font-family: 'Bangers'; font-size: 17px; line-height: 1; white-space: nowrap; overflow: hidden; color: var(--scuro); }
+.cavallo.otto small { display: block; font-size: 11px; line-height: 1.1; min-height: 12px; color: #6a5a4a; }
+.cavallo.otto .quote { top: -6px; right: -4px; bottom: auto; width: 24px; height: 24px; font-size: 16px; line-height: 24px; }
+.cavallo.otto.spento { filter: grayscale(1); opacity: .38; }
+.tasto-tal { flex: none; }
+.tasto-tal.vuoto { visibility: hidden; height: 44px; }
+.unica .tasto-tal { margin: 2px 0 0; padding: 8px; font-size: 18px; }
+/* quando non si deve scegliere, i cavalli si vedono normali (non grigi) anche se non si toccano */
+.cavallo.otto:disabled:not(.spento):not(.riposa) { opacity: 1; filter: none; background: #fff !important; color: var(--scuro) !important; cursor: default; }
+.cavallo.otto.riposa:not(.valido) { background: #d9d3c8 !important; opacity: 1; }
+.cavallo.otto.riposa .nc { color: #7a7066; }
+.unica .corsadado .dadi { flex-wrap: nowrap; }
+.unica .corsadado .dado { width: 74px; height: 74px; font-size: 48px; }
+.unica .corsadado .dado.doppio { font-size: 28px; }
+
+/* ======== telefono in orizzontale: informazioni sopra, cavalli in due colonne a sinistra, contesto a destra ======== */
+@media (orientation: landscape) and (max-height: 600px) {
+  #app.pieno { max-width: none; padding: 6px 12px 6px; }
+  #app.pieno .testata { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 4px; }
+  #app.pieno .testata .riga1 { flex: none; gap: 8px; }
+  #app.pieno .testata img.titolo { height: 42px; width: auto; }
+  #app.pieno .testata .riga1 .mio-ritratto { width: 44px !important; height: 44px; }
+  #app.pieno .testata .io { margin-top: 0; flex: 1 1 auto; }
+  .unica { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 12px; }
+  .unica .cronista.fisso { grid-column: 1 / 3; grid-row: 1; height: 52px; margin: 0 0 4px; }
+  .unica .cronista.fisso img { width: 46px; }
+  .unica .cronista.fisso .fumetto { height: 48px; margin-left: 52px; }
+  .unica .gialla { grid-column: 1 / 3; grid-row: 2; height: 50px; margin: 0 0 6px; }
+  .unica .gialla .g1 { font-size: 24px; }
+  .unica .gialla .g2 { font-size: 13px; max-height: 18px; }
+  .unica .cavalli.otto { grid-column: 1; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: stretch; margin: 0; min-height: 0; }
+  .unica .cavallo.otto { height: auto; min-height: 0; flex-direction: row; justify-content: flex-start; gap: 6px; padding: 2px 6px 2px 20px; }
+  .unica .cavallo.otto .col { top: 50%; margin-top: -6px; }
+  .unica .cavallo.otto small { display: none; }
+  .unica .tasto-tal { grid-column: 1; grid-row: 4; margin-top: 5px; padding: 6px; font-size: 16px; }
+  .unica .tasto-tal.vuoto { height: 32px; }
+  .unica .centro { grid-column: 2; grid-row: 3 / 5; }
+}
+.cavallo.otto:disabled:not(.spento) { border-color: inherit; }
+.unica .centro .pistina .mappa.oriz { height: auto; width: 100%; max-height: 100%; }
+.cavallo.otto { border-color: var(--col) !important; }
+.cavallo.otto.spento { border-color: #9a8f80 !important; }

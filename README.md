@@ -111,9 +111,12 @@ numero di quote puntate sul cavallo vincente, e ognuno prende in proporzione all
 - In alto a sinistra il ritratto (o il selfie) accanto al titolo, sotto "Nome (Personaggio)".
 - Entrando (e nella sala d'attesa) si può **fare un selfie** che sostituisce il ritratto del personaggio, sul
   telefono e sulla TV; "Usa il personaggio" torna all'immagine del film.
-- Durante la corsa la schermata è a blocchi fissi (i cavalli non si spostano mai): commentatore, riquadro giallo
-  con cosa succede o cosa fare, cavalli, le tue quote, spazio per il dado. Quando si sceglie la mossa restano solo
-  il riquadro giallo, la pista e i cavalli. Sulla pista del telefono le caselle in curva hanno la scritta CURVA.
+- Durante la corsa c'è un'unica schermata fissa, senza scorrere: sopra commentatore e riquadro giallo (cosa succede
+  o cosa fare), in basso sempre gli otto cavalli in due file da quattro con il pulsante delle tue quote; cambia solo
+  la parte centrale (tiro del dado, corsa al dado, pista con la scelta delle caselle). Quando bisogna muovere un
+  cavallo, quelli che non si possono scegliere diventano grigi.
+- Con il telefono in orizzontale i cavalli vanno in due colonne a sinistra, le informazioni restano sopra e il
+  contesto sta a destra; anche la pista gira e si corre da sinistra a destra. Nelle curve c'è la scritta CURVA.
 - Gli otto cavalli sono sempre visibili (grigi quelli Disattivi); il pulsante **I tuoi talloncini** mostra (e
   nasconde) sui cavalli il cerchio rosso con le tue quote, senza aprire riquadri.
 - Sotto i cavalli il pulsante **Tira il dado**. Per muovere si tocca un cavallo: compare il pezzo di pista in

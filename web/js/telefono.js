@@ -15,6 +15,7 @@ let inviato = -1;      // id della domanda a cui ho già risposto
 let mostraTal = false;
 let ultimaDomanda = -1;
 let festeggiato = -1;
+let pieno = false;   // schermata unica della corsa, alta quanto il telefono
 let puntate = [0, 0, 0, 0, 0, 0, 0, 0];
 let puntatePer = -1;
 let puntateInviate = '';
@@ -215,21 +216,20 @@ function cavalli(d) {
     // si parte già guardando il primo cavallo che si può muovere
     if (conAnteprima) { const primo = d.opzioni.find((o) => o.ok); if (primo) guarda(Number(primo.k)); }
   }
-  const bottone = (c, compatto, conQuote = false) => {
+  // in basso sempre gli otto cavalli, due file da quattro: quando bisogna sceglierne uno,
+  // quelli che non si possono muovere diventano grigi
+  const bottone = (c) => {
     const ok = scelta ? !!scelta[c.id] : false;
     const k = conAnteprima ? `data-a="${c.id}"` : `data-k="${c.id}"`;
-    return `<button class="cavallo ${compatto ? 'compatto' : ''} ${c.attivo ? '' : 'riposa'} ${scelta && ok ? 'valido' : ''} ${anteprima === c.id ? 'scelto' : ''}" ${ok ? k : 'disabled'}
-      style="border-color:${esc(c.col)}"><span class="col" style="background:${esc(c.col)}"></span>
-      <span>${esc(c.nome)}<small>${esc(c.stato)}</small></span>${(conQuote || mostraTal) && val[c.id] ? `<span class="quote">${val[c.id]}</span>` : ''}</button>`;
+    const cls = ['cavallo', 'otto', c.attivo ? '' : 'riposa', scelta ? (ok ? 'valido' : 'spento') : '', anteprima === c.id ? 'scelto' : ''].join(' ');
+    return `<button class="${cls}" ${ok ? k : 'disabled'} style="border-color:${esc(c.col)};--col:${esc(c.col)}">
+      <span class="col" style="background:${esc(c.col)}"></span><span class="nc">${esc(c.nome)}</span>
+      <small>${c.zoppo ? 'azzoppato' : (c.attivo ? '' : 'disattivo')}</small>
+      ${(mostraTal || scelta) && val[c.id] ? `<span class="quote">${val[c.id]}</span>` : ''}</button>`;
   };
-  if (conAnteprima && anteprima >= 0) {
-    // in alto la pista (con le carte accanto), sotto solo i cavalli che si possono muovere, con le proprie quote
-    const validi = S.cavalli.filter((c) => scelta[c.id]);
-    return `<div class="scegli"><div class="pistina">${mappa(d.anteprime[String(anteprima)], true, anteprima)}</div>
-      <div class="cavalli fissi">${validi.map((c) => bottone(c, false, true)).join('')}</div></div>`;
-  }
-  const tasto = haQuote ? `<button class="tasto-tal ${mostraTal ? 'acceso' : ''}" id="mostra">${mostraTal ? 'Nascondi le tue quote' : (S.cfg?.libera ? 'Le tue quote' : 'I tuoi talloncini')}</button>` : '';
-  return `<div class="cavalli fissi">${S.cavalli.map((c) => bottone(c, false)).join('')}</div>${tasto}`;
+  const tasto = haQuote ? `<button class="tasto-tal ${mostraTal ? 'acceso' : ''}" id="mostra">${mostraTal ? 'Nascondi le tue quote' : (S.cfg?.libera ? 'Le tue quote' : 'I tuoi talloncini')}</button>`
+    : '<div class="tasto-tal vuoto"></div>';
+  return `<div class="cavalli otto">${S.cavalli.map(bottone).join('')}</div>${tasto}`;
 }
 
 // Pezzo di pista in verticale (si va verso l'alto, corsia interna a sinistra), con i cavalli,
@@ -237,12 +237,18 @@ function cavalli(d) {
 function mappa(m, tocca = true, cav = null) {
   const chiave = (k) => (cav == null ? String(k) : `${cav}:${k}`);
   if (!m) return '';
-  const LANE = 76, PAD = 10, SIDE = 200, W = PAD * 2 + LANE * 3 + SIDE;
+  // in orizzontale la pista gira: si corre da sinistra a destra, corsia interna in alto
+  const oriz = orizzontale();
+  const LANE = 76, PAD = 10, SIDE = oriz ? 130 : 200, W = PAD * 2 + LANE * 3 + SIDE;
+  // testi e immagini in orizzontale vanno raddrizzati (il disegno è ruotato di 90 gradi)
+  const dritto = (cx, cy) => (oriz ? ` transform="rotate(-90 ${cx} ${cy})"` : '');
   const span = Math.max(1, m.hi - m.lo);
   const sc = Math.min(30, Math.max(14, 560 / span));
   const H = Math.round(span * sc + 2 * PAD);
   const Y = (v) => PAD + (m.hi - v) * sc;
-  let svg = `<svg class="mappa" viewBox="0 0 ${W} ${H + (m.arrivo ? 40 : 0)}" xmlns="http://www.w3.org/2000/svg" style="max-height:56vh">
+  const HT = H + (m.arrivo ? 40 : 0);
+  let svg = `<svg class="mappa ${oriz ? 'oriz' : ''}" viewBox="0 0 ${oriz ? HT : W} ${oriz ? W : HT}" xmlns="http://www.w3.org/2000/svg">
+    ${oriz ? `<g transform="translate(${HT},0) rotate(90)">` : '<g>'}
     <rect x="0" y="0" width="${W}" height="${H + (m.arrivo ? 40 : 0)}" rx="12" fill="#2f8f3f"/>
     <rect x="${PAD - 5}" y="0" width="${LANE * 3 + 10}" height="${H + (m.arrivo ? 40 : 0)}" fill="#1d7a4a"/>`;
   if (m.arrivo) svg += `<rect x="${PAD}" y="4" width="${LANE * 3}" height="30" fill="#fff" stroke="#ff2d55" stroke-width="4" ${tocca ? `data-k="${chiave(-2)}"` : ''}/><text x="${PAD + LANE * 1.5}" y="28" text-anchor="middle" font-family="Bangers" font-size="26" fill="#b8202a" pointer-events="none">ARRIVO</text>`;
@@ -259,20 +265,23 @@ function mappa(m, tocca = true, cav = null) {
     if (c.tok != null && c.tok !== false) toks[Math.round((c.a + c.b) * 5)] = { tok: c.tok, y: y + h / 2 };
     if (c.c) curve.push([c.a, c.b]);
     if (c.cav) sopra += `<circle cx="${x + LANE / 2}" cy="${y + h / 2}" r="17" fill="${c.cav}" stroke="${c.io ? '#fff' : '#000'}" stroke-width="${c.io ? 5 : 2}" pointer-events="none"/>`;
-    if (scelta) sopra += `<text x="${x + LANE / 2}" y="${y + h / 2 + 12}" text-anchor="middle" font-family="Bangers" font-size="34" fill="#b0002a" pointer-events="none">${c.n}</text>`;
+    if (scelta) sopra += `<text x="${x + LANE / 2}" y="${y + h / 2}" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="34" fill="#b0002a" pointer-events="none"${dritto(x + LANE / 2, y + h / 2)}>${c.n}</text>`;
   }
   svg += sopra;
   // un token o una carta per colonna, sul prato a destra della pista
   const visti = [];
   for (const t of Object.values(toks)) {
-    if (visti.some((v) => Math.abs(v - t.y) < 70)) continue;
+    if (visti.some((v) => Math.abs(v - t.y) < (oriz ? 160 : 70))) continue;
     visti.push(t.y);
     const xs = PAD * 2 + LANE * 3 + 4;
+    const cx = PAD * 2 + LANE * 3 + SIDE / 2;
     if (typeof t.tok === 'number') {
       // della carta si vede la parte di sotto, come sulla pista
-      svg += `<image href="img/carte/s${String(t.tok + 1).padStart(2, '0')}.webp" x="${xs}" y="${t.y - 34}" width="${SIDE - 8}" height="${(SIDE - 8) * 0.48}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+      const wi = oriz ? 154 : SIDE - 8, hi = wi * 0.48;
+      svg += `<image href="img/carte/s${String(t.tok + 1).padStart(2, '0')}.webp" x="${cx - wi / 2}" y="${oriz ? t.y - hi / 2 : t.y - 34}" width="${wi}" height="${hi}" preserveAspectRatio="xMidYMid meet" pointer-events="none"${dritto(cx, t.y)}/>`;
     } else {
-      svg += `<image href="img/token/${esc(t.tok)}.webp" x="${xs + 20}" y="${t.y - 50}" width="100" height="100" pointer-events="none"/>`;
+      const li = oriz ? 96 : 100;
+      svg += `<image href="img/token/${esc(t.tok)}.webp" x="${cx - li / 2}" y="${oriz ? t.y - li / 2 : t.y - 50}" width="${li}" height="${li}" pointer-events="none"${dritto(cx, t.y)}/>`;
     }
   }
   // la curva: un riquadro centrato con la scritta CURVA in verticale lungo tutte le sue caselle
@@ -291,9 +300,18 @@ function mappa(m, tocca = true, cav = null) {
     svg += `<rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="#fffdf6" stroke="#6b4a2a" stroke-width="2" pointer-events="none"/>
       <text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="${fs}" letter-spacing="${fs * 0.35}" fill="#6b4a2a" pointer-events="none">CURVA</text>`;
   }
-  svg += `</svg>`;
+  svg += `</g></svg>`;
   return svg;
 }
+
+function orizzontale() {
+  return matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+}
+let _eraOriz = null;
+addEventListener('resize', () => {
+  const o = orizzontale();
+  if (o !== _eraOriz) { _eraOriz = o; if (S) disegna(); }
+});
 
 // Corsa al dado: a tutto schermo, finché non sono stati presi tutti i dadi
 function corsaDado(d) {
@@ -301,12 +319,12 @@ function corsaDado(d) {
   if (!S?.in_corsa_dado || !dc.length || dc.every((x) => x.chi)) return '';
   const mia = d && d.tipo === 'prendi' && inviato !== d.id;
   const preso = dc.find((x) => x.chi === S.giocatori.find((g) => g.uid === uid)?.nome);
-  return `<div class="corsadado"><h1>CORSA AL DADO!</h1><p>${mia ? 'Tocca un dado, presto!' : (preso ? 'Hai preso il tuo dado!' : 'Aspetta...')}</p>
-    <div class="dadi grandi">${dc.map((x, i) => {
+  return `<div class="corsadado">${pieno ? '' : '<h1>CORSA AL DADO!</h1>'}<p>${mia ? 'Tocca un dado, presto!' : (preso ? 'Hai preso il tuo dado!' : 'Aspetta...')}</p>
+    <div class="dadi">${dc.map((x, i) => {
       const libero = !x.chi && mia;
       return `<div class="dadobox"><button class="dado ${x.e ? 'doppio' : ''}" ${libero ? `data-k="${i}"` : 'disabled'}>${x.e ? `+${x.n}<br>-${x.n}` : '+' + esc(x.n)}${x.v ? '<span class="pv"></span>' : ''}</button>
         <div class="chi">${esc(x.chi || '')}</div></div>`;
-    }).join('')}</div><p class="piccolo">Il pallino verde fa pescare; con +N -N puoi anche tornare indietro. Chi prende per primo gioca per ultimo.</p></div>`;
+    }).join('')}</div></div>`;
 }
 
 function domanda() {
@@ -379,17 +397,25 @@ function gialla(titolo, sotto = '') {
 }
 function schermataCorsa(dd) {
   const fatto = dd && inviato === dd.id;
-  if (dd && !fatto && dd.tipo === 'cavallo' && dd.anteprime) {
-    return gialla(dd.titolo, 'Scegli il cavallo qui sotto, poi tocca sulla pista la casella dove va.') + cavalli(dd);
-  }
-  let g;
-  if (fatto) g = gialla('Fatto!', 'Guarda la TV...');
-  else if (dd) g = gialla(dd.titolo, dd.sotto || (dd.tipo === 'cavallo' ? 'Tocca uno dei cavalli illuminati.' : (dd.tipo === 'casella' ? "Si va verso l'alto; a sinistra la corsia interna." : '')));
-  else if (S.di_turno === uid) g = gialla('Tocca a te!');
+  const cd = corsaDado(dd);
+  // cavalli() va chiamato per primo: sceglie il cavallo da guardare sulla pista
+  const sotto = cavalli(dd);
+  let g, centro = '';
+  if (cd) {
+    g = gialla('Corsa al dado!', 'Il pallino verde fa pescare; con +N -N puoi anche tornare indietro. Chi prende per primo gioca per ultimo.');
+    centro = cd;
+  } else if (fatto) {
+    g = gialla('Fatto!', 'Guarda la TV...');
+  } else if (dd && dd.tipo === 'cavallo' && dd.anteprime) {
+    g = gialla(dd.titolo, 'Scegli il cavallo qui sotto, poi tocca sulla pista la casella dove va.');
+    if (anteprima >= 0) centro = `<div class="pistina">${mappa(dd.anteprime[String(anteprima)], true, anteprima)}</div>`;
+  } else if (dd) {
+    g = gialla(dd.titolo, dd.sotto || (dd.tipo === 'cavallo' ? 'Tocca uno dei cavalli illuminati qui sotto.' : (dd.tipo === 'casella' ? "Si va verso l'alto; a sinistra la corsia interna." : '')));
+    centro = corpoDomanda(dd);
+  } else if (S.di_turno === uid) g = gialla('Tocca a te!');
   else if (S.di_turno) g = gialla('Tocca a ' + (S.nome_turno || ''));
   else g = gialla(S.fase === 'svela' ? 'Arrivo!' : 'Si corre!');
-  const corpo = dd && !fatto ? corpoDomanda(dd) : '';
-  return `${cronista(true)}${g}${cavalli(dd)}<div class="zona-dado">${corpo}</div>`;
+  return `<div class="unica">${cronista(true)}${g}<div class="centro">${centro}</div>${sotto}</div>`;
 }
 
 function disegna() {
@@ -398,6 +424,7 @@ function disegna() {
     return;
   }
   const io = S.giocatori?.find((g) => g.uid === uid);
+  pieno = false;
   let h = testata();
   if (!io && S.fase === 'attesa') {
     h += `<div class="box"><h2>Un attimo...</h2><p>Sto entrando nella stanza ${esc(codice)}.</p></div>`;
@@ -412,10 +439,11 @@ function disegna() {
     const d = domanda();
     const ris = risultato();
     const cd = corsaDado(dd);
-    if (cd) {
+    const inCorsa = (S.fase === 'corsa' || S.fase === 'svela') && !ris;
+    pieno = inCorsa;
+    if (cd && !inCorsa) {
       h += cd;
     } else {
-      const inCorsa = (S.fase === 'corsa' || S.fase === 'svela') && !ris;
       if (inCorsa) {
         h += schermataCorsa(dd);
       } else {
@@ -437,6 +465,7 @@ function disegna() {
       richiamo(S.domanda.tipo);
     }
   }
+  app.classList.toggle('pieno', !!S && pieno);
   app.innerHTML = h;
   app.querySelectorAll('[data-k]').forEach((b) => {
     b.onclick = () => rispondi(b.getAttribute('data-k'));
@@ -457,10 +486,11 @@ function disegna() {
     let fs = parseFloat(getComputedStyle(el).fontSize);
     while (el.scrollHeight > el.clientHeight + 1 && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
   });
-  app.querySelectorAll('.domanda h2, .tocca, .gialla .g1').forEach((el) => {
+  app.querySelectorAll('.domanda h2, .tocca, .gialla .g1, .cavallo.otto .nc').forEach((el) => {
     el.style.whiteSpace = 'nowrap';
     let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && fs > 15) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    const min = el.classList.contains("nc") ? 10 : 15;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > min) { fs -= 1; el.style.fontSize = fs + "px"; }
   });
   const bs = app.querySelector('#selfie');
   if (bs) bs.onclick = () => scattaSelfie(() => { mandaFoto(); disegna(); });
