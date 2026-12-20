@@ -63,13 +63,18 @@ func partenza() -> void:
 		await ui.mostra_banner(n)
 		rete.suono("tick")
 		await _attendi(0.7)
+	rete.suono("nitrito")
+	rete.suono("folla")
 	await ui.mostra_banner("VIA!")
 	rete.suono("sparo")
 	await _attendi(0.6)
 	ui.mostra_banner("")
 
 func pila_scelta(uid: String, p: int) -> void:
-	ui.pila_presa(p, m.nome_g(uid))
+	if m.libera():
+		ui.mostra_puntate(m)
+	else:
+		ui.pila_presa(p, m.nome_g(uid))
 	rete.suono("moneta")
 	main.invia_segreto(uid)
 	await _attendi(0.3)
@@ -112,15 +117,35 @@ func dado_preso(i: int, uid: String) -> void:
 	rete.suono("preso")
 	await _attendi(0.2)
 
+func _primo() -> int:
+	var best := -1
+	var bp := -INF
+	for c in m.cavalli:
+		var cel: int = c["cella_zoppo"] if c["zoppo"] else c["cella"]
+		var pr: float = m.pista.progresso(cel)
+		if pr > bp:
+			bp = pr
+			best = c["id"]
+	return best
+
 func muovi(cid: int, perc: Array, da: int) -> void:
+	var primo_prima := _primo()
 	rete.suono("galoppo_via")
 	await ip.anima_mossa(cid, perc, da, main.veloce)
 	rete.suono("galoppo_stop")
+	# la folla esulta quando un cavallo passa in testa
+	if _primo() == cid and primo_prima != cid:
+		rete.suono("folla")
+		if randf() < 0.4:
+			rete.suono("nitrito")
 	ui.aggiorna_classifica(m)
 
 func token_rivela(tipo: String, cella: int, esistente: bool) -> void:
 	rete.suono("token")
 	await ip.anima_token_rivela(tipo, cella, esistente)
+
+func segreto_cambiato(uid: String) -> void:
+	main.invia_segreto(uid)
 
 func carta_mostra(k: int, sotto: bool) -> void:
 	rete.suono("gira")
@@ -134,7 +159,7 @@ func token_sposta(da: int, a: int, tipo: String) -> void:
 
 func zoppo(cid: int, fuori: bool) -> void:
 	if fuori:
-		rete.suono("ahi")
+		rete.suono("azzoppato")
 	await ip.anima_zoppo(cid, m.cavalli[cid]["cella_zoppo"], fuori)
 	aggiorna()
 
@@ -142,6 +167,8 @@ func arrivo(cid: int) -> void:
 	ui.togli_dadi()
 	ui.mostra_banner("HA VINTO " + Dati.nome(cid).to_upper() + "!")
 	rete.suono("vittoria")
+	rete.suono("folla_arrivo")
+	rete.suono("nitrito")
 	ui.coriandoli()
 	ip._segui = ip.cavalli[cid]
 	await _attendi(2.5)
@@ -165,6 +192,10 @@ func mostra_domanda(d: Dictionary) -> void:
 	match d["tipo"]:
 		"pila":
 			ui.mostra_pile(m)
+			return
+		"puntate":
+			ui.mostra_puntate(m)
+			ui.sotto_banner("Distribuite le 10 quote dal telefono")
 			return
 		"prendi":
 			ui.sotto_banner("Presto! Prendi un dado dal telefono")

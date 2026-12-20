@@ -291,6 +291,11 @@ func destinazioni(da: int, n: int, avanti: bool, occupate: Dictionary) -> Dictio
 	for c in cur:
 		if not occupate.has(c):
 			res.append(c)
+		elif n >= 2 and padri.has([n - 1, c]):
+			# la casella d'arrivo è occupata: ci si può fermare nella casella prima, se è libera
+			var p: int = padri[[n - 1, c]]
+			if p >= 0 and p != da and not occupate.has(p) and not res.has(p):
+				res.append(p)
 	res.sort()
 	return {"celle": res, "traguardo": traguardo, "padri": padri, "n": n}
 

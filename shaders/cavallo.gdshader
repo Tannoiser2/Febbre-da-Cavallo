@@ -9,7 +9,7 @@ uniform float fase = 0.0;      // sfasamento tra un cavallo e l'altro
 uniform float testa = 0.0;     // 0 testa alta (Attivo), 1 testa bassa (Disattivo)
 uniform float spento = 0.0;    // 0 colori pieni, 1 un po' smorti
 uniform float evidenzia = 0.0; // bagliore quando il cavallo si può scegliere
-uniform float seduto = 0.0;    // 1 = azzoppato: seduto sul posteriore, muso a terra
+uniform float seduto = 0.0;    // 1 = azzoppato: a pancia in su con le zampe all'aria
 
 vec3 ruota_x(vec3 p, float y0, float z0, float a) {
 	float dy = p.y - y0;
@@ -26,15 +26,16 @@ void vertex() {
 	float lato = p.x > 0.0 ? 0.0 : 0.7;
 	// zampe anteriori (spalla a y 1.75, z -0.78)
 	float m_ant = (1.0 - smoothstep(0.35, 0.6, abs(p.z + 0.78))) * clamp((1.85 - p.y) / 0.7, 0.0, 1.0);
-	float a_ant = g * 0.6 * sin(t + lato);
+	float scalcia = seduto * 0.3 * sin(TIME * 5.0 + lato * 2.0 + fase);
+	float a_ant = g * 0.6 * sin(t + lato) + scalcia;
 	p = mix(p, ruota_x(p, 1.75, -0.78, a_ant * m_ant), step(0.001, m_ant));
 	// zampe posteriori (anca a y 2.0, z 1.6)
 	float m_post = (1.0 - smoothstep(0.4, 0.65, abs(p.z - 1.6))) * clamp((2.05 - p.y) / 0.8, 0.0, 1.0);
-	float a_post = g * 0.55 * sin(t + 3.14159 + lato);
+	float a_post = g * 0.55 * sin(t + 3.14159 + lato) - scalcia;
 	p = mix(p, ruota_x(p, 2.0, 1.6, a_post * m_post), step(0.001, m_post));
 	// testa e collo (attaccatura a y 2.35, z -1.05)
 	float m_testa = smoothstep(-0.95, -1.35, p.z) * smoothstep(1.4, 2.0, p.y);
-	float a_testa = -(testa * 0.95) - seduto * 0.25 + g * 0.1 * sin(2.0 * t);
+	float a_testa = -(testa * 0.95) * (1.0 - seduto) + seduto * 0.5 + g * 0.1 * sin(2.0 * t);
 	p = mix(p, ruota_x(p, 2.35, -1.05, a_testa * m_testa), step(0.001, m_testa));
 	// coda
 	float m_coda = smoothstep(2.0, 2.45, p.z) * smoothstep(1.9, 2.3, p.y);
@@ -43,11 +44,15 @@ void vertex() {
 	// il corpo va su e giù col galoppo
 	p.y += g * 0.18 * (0.5 + 0.5 * sin(2.0 * t));
 	p = ruota_x(p, 1.8, 0.0, g * 0.05 * sin(2.0 * t + 1.0));
-	// azzoppato: il posteriore scende a terra (si siede), le zampe dietro si piegano sotto
-	p = ruota_x(p, 0.0, -0.8, seduto * 0.22);
-	p.y -= seduto * 1.15;
-	p.y = mix(p.y, max(p.y, 0.06 + 0.1 * smoothstep(0.0, 1.5, p.z)), seduto);
+	// azzoppato: si ribalta sulla schiena (rotazione attorno all'asse lungo) con le zampe in alto
+	float ar = seduto * 3.14159;
+	float yp = 1.2;
+	float cr = cos(ar);
+	float sr = sin(ar);
+	p = vec3(p.x * cr - (p.y - yp) * sr, yp + p.x * sr + (p.y - yp) * cr, p.z);
+	p.y = max(p.y, 0.03 * seduto);
 	VERTEX = p;
+	NORMAL = vec3(NORMAL.x * cr - NORMAL.y * sr, NORMAL.x * sr + NORMAL.y * cr, NORMAL.z);
 }
 
 void fragment() {

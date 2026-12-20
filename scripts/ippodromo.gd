@@ -839,7 +839,9 @@ func _nodo_carta(k: int, cella: int) -> Node3D:
 	q.mesh = pm
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/carte/s%02d.webp" % (k + 1))
-	m.roughness = 0.7
+	# senza luce e un po' più scura, così non si "brucia" sotto i fari dell'ippodromo
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.8, 0.78, 0.74)
 	q.material_override = m
 	q.position.y = 0.03
 	n.add_child(q)

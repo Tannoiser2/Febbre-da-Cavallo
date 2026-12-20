@@ -104,6 +104,7 @@ const CARTE := [
 	{"titolo": "...Manco tu che sei pratica", "su": "paga", "giu": "primo_dis", "scarta": true},
 	{"titolo": "Pora nonna", "su": "primo_dis", "giu": "salta", "scarta": true},
 	{"titolo": "'So un tantino preoccupato", "su": "meno2", "giu": "primo_dis", "scarta": true},
+	{"titolo": "Tutti a casa!", "su": "spazza", "giu": "piu1", "scarta": true},
 ]
 
 ## Testo degli effetti delle carte (anche quelli in più rispetto ai token)
@@ -117,7 +118,8 @@ const EFFETTI := {
 	"tre": "Tre cavalli a scelta avanzano di 2 caselle.", "ultimo2": "L'ultimo cavallo avanza di 2 caselle.",
 	"ultimo3": "L'ultimo cavallo avanza di 3 caselle.", "primo_dis": "Il primo cavallo viene disattivato.",
 	"riattivato": "Il cavallo resta attivo.", "rimescola": "Le carte sulla pista tornano nel mazzo.",
-	"paga": "Chi l'ha pescata paga un'altra quota al montepremi.",
+	"paga": "Chi l'ha pescata paga un'altra quota (con la puntata libera la mette su un cavallo a scelta).",
+	"spazza": "Le carte dietro l'ultimo cavallo tornano nel mazzo.",
 }
 const LETTERE_PILE := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
 

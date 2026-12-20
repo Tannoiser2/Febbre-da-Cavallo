@@ -14,6 +14,7 @@ var _galoppo := 0.0
 var _galoppo_obj := 0.0
 var _testa := 0.0
 var _testa_obj := 0.0
+var colore_nome := Color.WHITE
 
 func prepara(i: int, mesh: Mesh, font: Font) -> void:
 	id = i
@@ -62,7 +63,8 @@ func prepara(i: int, mesh: Mesh, font: Font) -> void:
 	etichetta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	etichetta.no_depth_test = true
 	etichetta.fixed_size = false
-	etichetta.modulate = col.lightened(0.15) if i != 7 else Color("#f0f0f0")
+	colore_nome = col.lightened(0.15) if i != 7 else Color("#f0f0f0")
+	etichetta.modulate = colore_nome
 	etichetta.outline_modulate = Color(0.05, 0.05, 0.05, 0.95)
 	etichetta.position.y = 4.2
 	etichetta.render_priority = 2
@@ -86,6 +88,8 @@ func imposta(attivo: bool, zoppo: bool) -> void:
 	mat.set_shader_parameter("spento", 0.0 if attivo else 1.0)
 	stato_etichetta.text = "AZZOPPATO" if zoppo else ""
 	mat.set_shader_parameter("seduto", 1.0 if zoppo else 0.0)
+	# da disattivo (o azzoppato) anche il nome diventa grigio
+	etichetta.modulate = colore_nome if attivo and not zoppo else Color(0.62, 0.62, 0.62)
 
 func galoppa(si: bool) -> void:
 	_galoppo_obj = 1.0 if si else 0.0

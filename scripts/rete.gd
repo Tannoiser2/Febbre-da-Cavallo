@@ -72,6 +72,10 @@ func velocita_voce(x: float) -> void:
 	if fr:
 		fr.velocitaVoce(x)
 
+func effetti(si: bool) -> void:
+	if fr:
+		fr.effetti(si)
+
 func musica(si: bool) -> void:
 	if fr:
 		fr.musica(si)

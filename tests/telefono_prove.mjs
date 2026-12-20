@@ -1,0 +1,73 @@
+// Prova della schermata finale del telefono: una finta TV scrive lo stato di fine corsa.
+// node tests/telefono_fine.mjs build/web /tmp/prova_tel
+import { createRequire } from 'module';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PW || 'playwright');
+const dir = path.resolve(process.argv[2] || 'build/web');
+const out = path.resolve(process.argv[3] || '/tmp/prova_tel');
+fs.mkdirSync(out, { recursive: true });
+const tipi = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+const srv = http.createServer((req, res) => {
+  const p = decodeURIComponent(req.url.split('?')[0]);
+  const f = path.join(dir, p);
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<html><body></body></html>'); return; }
+  res.writeHead(200, { 'Content-Type': tipi[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+}).listen(8767);
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const tv = await ctx.newPage();
+await tv.goto('http://localhost:8767/vuota.html?rete=locale');
+await tv.addScriptTag({ type: 'module', content: `
+  import { creaRete, RADICE } from '/js/rete.js';
+  const r = creaRete(); await r.init(); await r.set(RADICE + '/PROV/host', r.uid);
+  window.RADICE = RADICE; window.R = r;` });
+await tv.waitForFunction(() => window.R, null, { timeout: 20000 });
+const tel = [];
+for (const n of ['Stefano']) {
+  const p = await ctx.newPage();
+  await p.goto('http://localhost:8767/telefono.html?s=PROV&rete=locale');
+  await p.waitForSelector('#nome', { timeout: 20000 });
+  await p.fill('#nome', n);
+  await p.click('#entra');
+  tel.push(p);
+  await p.waitForTimeout(800);
+}
+await tv.waitForTimeout(1000);
+
+const scena = async (S, nome, prima) => {
+  await tv.evaluate(async (S) => {
+    const R = window.R, RAD = window.RADICE;
+    const g = await R.get(RAD + '/PROV/giocatori');
+    const uids = Object.keys(g);
+    const nomiC = ['King', 'Soldatino', 'Dartagnan', 'Apocalisse', 'Can Can', 'Piripicchio', "'O Sole Mio", 'Uragano'];
+    const colori = ['#d62828', '#f2c200', '#1f5fd6', '#2a9d3f', '#8e44ad', '#f77f00', '#ff5fa2', '#2b2b2b'];
+    S.cavalli = nomiC.map((n, i) => ({ id: i, nome: n, col: colori[i], attivo: i !== 3, zoppo: false, stato: i === 3 ? 'disattivo' : 'attivo' }));
+    S.giocatori = uids.map((u) => ({ uid: u, nome: g[u].nome, ritratto: 'mandrake', saldo: -10 }));
+    S.corsa = 1; S.cfg = Object.assign({ posta: 10 }, S.cfg || {});
+    if (S.domanda && S.domanda.per === 'io') S.domanda.per = [uids[0]];
+    const tal = [{ c: 2, nome: 'Dartagnan', col: colori[2], q: 3 }, { c: 5, nome: 'Piripicchio', col: colori[5], q: 2 }, { c: 0, nome: 'King', col: colori[0], q: 4 }, { c: 7, nome: 'Uragano', col: colori[7], q: 1 }];
+    for (const u of uids) await R.set(RAD + '/PROV/segreti/' + u, JSON.stringify({ pila: 0, lettera: 'A', talloncini: tal }));
+    await R.set(RAD + '/PROV/stato', JSON.stringify(S));
+  }, S);
+  await tv.waitForTimeout(1500);
+  if (prima) { await prima(tel[0]); await tv.waitForTimeout(500); }
+  await tel[0].screenshot({ path: `${out}/${nome}.png` });
+};
+await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: 'Che corsa!', domanda: {} }, '1_corsa');
+await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: 'Che corsa!', domanda: {} }, '2_quote', (p) => p.click('#mostra'));
+const op = ['King', 'Soldatino', 'Dartagnan', 'Apocalisse', 'Can Can', 'Piripicchio', "'O Sole Mio", 'Uragano'].map((t, k) => ({ k, t, c: ['#d62828', '#f2c200', '#1f5fd6', '#2a9d3f', '#8e44ad', '#f77f00', '#ff5fa2', '#2b2b2b'][k], ok: true }));
+await scena({ fase: 'pile', cfg: { libera: true }, domanda: { id: 5, per: 'io', tipo: 'puntate', titolo: 'Distribuisci le tue 10 quote', sotto: 'Costa 10 euro.', opzioni: op, quote: 10 } }, '3_puntate',
+  async (p) => { for (let i = 0; i < 4; i++) await p.click('[data-p="2:1"]'); await p.click('[data-p="5:1"]'); });
+const celle = [];
+for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: false, tok: (l === 0 && r % 4 === 2) ? r % 30 : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
+const ant = { lo: 0, hi: 12, celle, arrivo: false };
+await scena({ fase: 'corsa', di_turno: 'io', domanda: { id: 6, per: 'io', tipo: 'cavallo', titolo: 'Quale cavallo muovi di 4?', opzioni: [0,1,2,3,4,5,6,7].map((k) => ({ k: String(k), ok: [0, 2, 5].includes(k) })), anteprime: { 0: ant, 2: ant, 5: ant } } }, '4_muovi');
+console.log('ok');
+await browser.close();
+srv.close();

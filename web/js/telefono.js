@@ -15,6 +15,8 @@ let inviato = -1;      // id della domanda a cui ho già risposto
 let mostraTal = false;
 let ultimaDomanda = -1;
 let festeggiato = -1;
+let puntate = [0, 0, 0, 0, 0, 0, 0, 0];
+let puntatePer = -1;
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function euro(x) {
@@ -22,11 +24,15 @@ function euro(x) {
   const c = Math.round(x * 100);
   return c % 100 === 0 ? `${c / 100} euro` : `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} euro`;
 }
+// In alto il titolo; nella riga sotto il cerchio col personaggio e "Nome (Personaggio)" su tutta la riga
 function testata() {
   const io = S?.giocatori?.find((g) => g.uid === uid);
-  const r = io?.ritratto ? `<img class="mio-ritratto" src="img/ritratti/${esc(io.ritratto)}.webp" alt="">` : '';
-  return `<div class="testata"><img src="img/titolo.webp" alt="Febbre da Cavallo">
-    <div class="chi">${io ? `<b>${esc(io.nome)}</b>` : (nome ? `<b>${esc(nome)}</b>` : '')}${codice ? 'stanza ' + esc(codice) : ''}</div>${r}</div>`;
+  const rit = io?.ritratto || '';
+  const pers = RITRATTI.find((x) => x[0] === rit)?.[1] || '';
+  const chi = io ? io.nome : nome;
+  const riga = chi ? `<div class="io">${rit ? `<img class="mio-ritratto" src="img/ritratti/${esc(rit)}.webp" alt="">` : ''}
+    <span class="nome">${esc(chi)}${pers ? ` <small>(${esc(pers)})</small>` : ''}</span>${codice ? `<span class="stanza">${esc(codice)}</span>` : ''}</div>` : '';
+  return `<div class="testata"><img class="titolo" src="img/titolo.webp" alt="Febbre da Cavallo">${riga}</div>`;
 }
 
 // ------------------------------------------------------------------ ingresso
@@ -127,11 +133,10 @@ function talloncini(vincitore = -1) {
     gruppi[x.c].q.push(x.q);
   }
   const ord = Object.values(gruppi).sort((a, b) => b.q.reduce((s, v) => s + v, 0) - a.q.reduce((s, v) => s + v, 0));
-  const aperto = mostraTal || vincitore >= 0;
   const t = ord.map((g) => `<div class="tal ${g.c === vincitore ? 'vince' : ''}" style="background:${esc(g.col)}">
     <b>${g.q.reduce((s, v) => s + v, 0)}</b>${esc(g.nome)}${g.q.length > 1 ? `<small>${g.q.join(' + ')}</small>` : ''}</div>`).join('');
-  return `<div class="box tallbox" id="mostra"><h2>I tuoi talloncini (pila ${esc(mio.lettera)}) <span class="freccia">${aperto ? 'chiudi' : 'apri'}</span></h2>
-    ${aperto ? `<div class="talloncini">${t}</div>` : '<p class="piccolo">Tocca per guardarli di nascosto.</p>'}</div>`;
+  return `<div class="box tallbox"><h2>${S?.cfg?.libera ? 'Le tue quote' : `I tuoi talloncini (pila ${esc(mio.lettera)})`}</h2>
+    <div class="talloncini">${t}</div></div>`;
 }
 
 // I cavalli sono sempre visibili: si possono toccare solo quando si deve scegliere un cavallo.
@@ -146,6 +151,7 @@ function guarda(k) {
 function cavalli(d) {
   if (!S?.cavalli) return '';
   const val = mieQuote();
+  const haQuote = mio && mio.pila >= 0;
   const attiva = d && d.tipo === 'cavallo' && inviato !== d.id;
   const scelta = attiva ? Object.fromEntries(d.opzioni.map((o) => [o.k, o.ok])) : null;
   const conAnteprima = attiva && d.anteprime;
@@ -155,19 +161,21 @@ function cavalli(d) {
     // si parte già guardando il primo cavallo che si può muovere
     if (conAnteprima) { const primo = d.opzioni.find((o) => o.ok); if (primo) guarda(Number(primo.k)); }
   }
-  const bottone = (c, compatto) => {
+  const bottone = (c, compatto, conQuote = false) => {
     const ok = scelta ? !!scelta[c.id] : false;
     const k = conAnteprima ? `data-a="${c.id}"` : `data-k="${c.id}"`;
     return `<button class="cavallo ${compatto ? 'compatto' : ''} ${c.attivo ? '' : 'riposa'} ${scelta && ok ? 'valido' : ''} ${anteprima === c.id ? 'scelto' : ''}" ${ok ? k : 'disabled'}
       style="border-color:${esc(c.col)}"><span class="col" style="background:${esc(c.col)}"></span>
-      <span>${esc(c.nome)}<small>${esc(c.stato)}</small></span>${val[c.id] ? `<span class="quote">${val[c.id]}</span>` : ''}</button>`;
+      <span>${esc(c.nome)}<small>${esc(c.stato)}</small></span>${(conQuote || mostraTal) && val[c.id] ? `<span class="quote">${val[c.id]}</span>` : ''}</button>`;
   };
   if (conAnteprima && anteprima >= 0) {
-    // a sinistra i cavalli uno sopra l'altro, a destra la pista: si tocca la casella e si muove
-    return `<div class="scegli"><div class="colonna">${S.cavalli.map((c) => bottone(c, true)).join('')}</div>
-      <div class="pistina">${mappa(d.anteprime[String(anteprima)], true, anteprima)}</div></div>`;
+    // in alto la pista (con le carte accanto), sotto solo i cavalli che si possono muovere, con le proprie quote
+    const validi = S.cavalli.filter((c) => scelta[c.id]);
+    return `<div class="scegli"><div class="pistina">${mappa(d.anteprime[String(anteprima)], true, anteprima)}</div>
+      <div class="cavalli fissi">${validi.map((c) => bottone(c, false, true)).join('')}</div></div>`;
   }
-  return `<div class="cavalli fissi">${S.cavalli.map((c) => bottone(c, false)).join('')}</div>`;
+  const tasto = haQuote ? `<button class="tasto-tal ${mostraTal ? 'acceso' : ''}" id="mostra">${mostraTal ? 'Nascondi le tue quote' : (S.cfg?.libera ? 'Le tue quote' : 'I tuoi talloncini')}</button>` : '';
+  return `<div class="cavalli fissi">${S.cavalli.map((c) => bottone(c, false)).join('')}</div>${tasto}`;
 }
 
 // Pezzo di pista in verticale (si va verso l'alto, corsia interna a sinistra), con i cavalli,
@@ -175,12 +183,12 @@ function cavalli(d) {
 function mappa(m, tocca = true, cav = null) {
   const chiave = (k) => (cav == null ? String(k) : `${cav}:${k}`);
   if (!m) return '';
-  const LANE = 62, PAD = 10, SIDE = 112, W = PAD * 2 + LANE * 3 + SIDE;
+  const LANE = 76, PAD = 10, SIDE = 200, W = PAD * 2 + LANE * 3 + SIDE;
   const span = Math.max(1, m.hi - m.lo);
   const sc = Math.min(30, Math.max(14, 560 / span));
   const H = Math.round(span * sc + 2 * PAD);
   const Y = (v) => PAD + (m.hi - v) * sc;
-  let svg = `<svg class="mappa" viewBox="0 0 ${W} ${H + (m.arrivo ? 40 : 0)}" xmlns="http://www.w3.org/2000/svg" style="max-height:62vh">
+  let svg = `<svg class="mappa" viewBox="0 0 ${W} ${H + (m.arrivo ? 40 : 0)}" xmlns="http://www.w3.org/2000/svg" style="max-height:56vh">
     <rect x="0" y="0" width="${W}" height="${H + (m.arrivo ? 40 : 0)}" rx="12" fill="#2f8f3f"/>
     <rect x="${PAD - 5}" y="0" width="${LANE * 3 + 10}" height="${H + (m.arrivo ? 40 : 0)}" fill="#1d7a4a"/>`;
   if (m.arrivo) svg += `<rect x="${PAD}" y="4" width="${LANE * 3}" height="30" fill="#fff" stroke="#ff2d55" stroke-width="4" ${tocca ? `data-k="${chiave(-2)}"` : ''}/><text x="${PAD + LANE * 1.5}" y="28" text-anchor="middle" font-family="Bangers" font-size="26" fill="#b8202a" pointer-events="none">ARRIVO</text>`;
@@ -199,14 +207,14 @@ function mappa(m, tocca = true, cav = null) {
   // un token o una carta per colonna, sul prato a destra della pista
   const visti = [];
   for (const t of Object.values(toks)) {
-    if (visti.some((v) => Math.abs(v - t.y) < 52)) continue;
+    if (visti.some((v) => Math.abs(v - t.y) < 70)) continue;
     visti.push(t.y);
     const xs = PAD * 2 + LANE * 3 + 4;
     if (typeof t.tok === 'number') {
       // della carta si vede la parte di sotto, come sulla pista
-      svg += `<image href="img/carte/s${String(t.tok + 1).padStart(2, '0')}.webp" x="${xs}" y="${t.y - 26}" width="${SIDE - 8}" height="${(SIDE - 8) * 0.48}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
+      svg += `<image href="img/carte/s${String(t.tok + 1).padStart(2, '0')}.webp" x="${xs}" y="${t.y - 34}" width="${SIDE - 8}" height="${(SIDE - 8) * 0.48}" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>`;
     } else {
-      svg += `<image href="img/token/${esc(t.tok)}.webp" x="${xs + 12}" y="${t.y - 40}" width="80" height="80" pointer-events="none"/>`;
+      svg += `<image href="img/token/${esc(t.tok)}.webp" x="${xs + 20}" y="${t.y - 50}" width="100" height="100" pointer-events="none"/>`;
     }
   }
   svg += `</svg>`;
@@ -237,13 +245,23 @@ function domanda() {
   if (d.tipo === 'tira') {
     corpo = `<button class="verde grande" data-k="tira">TIRA IL DADO!</button>`;
   } else if (d.tipo === 'cavallo') {
-    corpo = d.anteprime ? `<p class="piccolo">Scegli il cavallo a sinistra, poi tocca sulla pista la casella dove va.</p>` : `<p class="piccolo">Tocca uno dei cavalli illuminati qui sotto.</p>`;
+    corpo = d.anteprime ? `<p class="piccolo">Scegli il cavallo qui sotto, poi tocca sulla pista la casella dove va.</p>` : `<p class="piccolo">Tocca uno dei cavalli illuminati qui sotto.</p>`;
   } else if (d.tipo === 'casella') {
     corpo = d.mappa ? `<p class="piccolo">Si va verso l'alto; a sinistra la corsia interna. Tocca la casella.</p>${mappa(d.mappa)}` : `<div class="scelte">${op.map((o) => `<button class="casella" data-k="${esc(o.k)}">
       <span class="num">${esc(o.t)}</span><small>${esc(o.s || '')}</small></button>`).join('')}</div>`;
   } else if (d.tipo === 'prendi') {
     corpo = `<div class="dadi">${op.map((o) => `<button class="dado ${o.e ? 'doppio' : ''}" data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${o.e ? `+${o.n}<br>-${o.n}` : '+' + esc(o.n)}${o.v ? '<span class="pv"></span>' : ''}</button>`).join('')}</div>
       <p class="piccolo">Il pallino verde fa pescare un token; con +N -N puoi anche tornare indietro.</p>`;
+  } else if (d.tipo === 'puntate') {
+    if (puntatePer !== d.id) { puntatePer = d.id; puntate = [0, 0, 0, 0, 0, 0, 0, 0]; }
+    const tot = puntate.reduce((a, b) => a + b, 0);
+    const resto = (d.quote || 10) - tot;
+    corpo = `<div class="puntate">${op.map((o) => `<div class="riga-p" style="border-color:${esc(o.c)}">
+      <div class="n"><span class="col" style="background:${esc(o.c)}"></span>${esc(o.t)}</div>
+      <div class="pq"><button class="pm" data-p="${o.k}:-1" ${puntate[o.k] > 0 ? '' : 'disabled'}><span class="meno"></span></button>
+      <span class="q">${puntate[o.k]}</span>
+      <button class="pm" data-p="${o.k}:1" ${resto > 0 ? '' : 'disabled'}><span class="meno"></span><span class="meno su"></span></button></div></div>`).join('')}</div>
+      <button class="verde grande" data-k="${puntate.join(',')}" ${resto === 0 ? '' : 'disabled'}>${resto === 0 ? 'PUNTA!' : `Ancora ${resto} ${resto === 1 ? 'quota' : 'quote'}`}</button>`;
   } else if (d.tipo === 'pila') {
     corpo = `<div class="scelte quattro">${op.map((o) => `<button data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${esc(o.t.replace('Pila ', ''))}</button>`).join('')}</div>`;
   } else {
@@ -303,7 +321,7 @@ function disegna() {
       if (S.fase === 'pile' && !d) h += `<div class="box"><p>Gli altri stanno scegliendo la pila...</p></div>`;
       if (conCavalli) h += cavalli(dd);
       if (tira) h += d;
-      h += talloncini(ris ? S.vincitore : -1);
+      if (ris) h += talloncini(S.vincitore);
     }
     if (dd && S.domanda.id !== ultimaDomanda) {
       ultimaDomanda = S.domanda.id;
@@ -313,6 +331,14 @@ function disegna() {
   app.innerHTML = h;
   app.querySelectorAll('[data-k]').forEach((b) => {
     b.onclick = () => rispondi(b.getAttribute('data-k'));
+  });
+  app.querySelectorAll('[data-p]').forEach((b) => {
+    b.onclick = () => {
+      const [k, dlt] = b.getAttribute('data-p').split(':').map(Number);
+      puntate[k] = Math.max(0, puntate[k] + dlt);
+      suona('click');
+      disegna();
+    };
   });
   app.querySelectorAll('[data-a]').forEach((b) => {
     b.onclick = () => { guarda(Number(b.getAttribute('data-a'))); suona('click'); disegna(); };

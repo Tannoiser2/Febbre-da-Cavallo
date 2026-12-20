@@ -1,7 +1,10 @@
 // Ponte tra la TV (Godot, versione web) e il resto: stanza su Firebase, telefoni, voce, suoni, QR code.
 // Godot lo usa con JavaScriptBridge.get_interface("FR"). Tutto passa come testo JSON.
 import { creaRete, nuovoCodice, RADICE } from './rete.js';
-import { parla, setVoce, suona, impostaVoce } from './suoni.js?v=2';
+import { parla, setVoce, suona, impostaVoce, setEffetti, caricaEffetti, sbloccaAudio } from './suoni.js?v=3';
+
+// l'audio si sblocca al primo tocco (iPad), sempre su questa copia del modulo dei suoni
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => { sbloccaAudio(); caricaEffetti(); }, { passive: true });
 
 const coda = [];
 const q = new URLSearchParams(location.search);
@@ -75,6 +78,8 @@ window.FR = {
   parlato(id) { return !!parlati[id]; },
   suono(n) { suona(n); },
   voce(v) { setVoce(!!v); },
+  sblocca() { sbloccaAudio(); caricaEffetti(); },
+  effetti(v) { setEffetti(!!v); if (v) caricaEffetti(); },
   // colonna sonora in loop (si abbassa quando parla il cronista)
   musica(v) {
     try {

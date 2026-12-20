@@ -67,8 +67,9 @@ let partito = false;
 async function parti() {
   if (partito) return;
   partito = true;
-  sbloccaAudio(); sbloccaVoce(); schermoAcceso();
+  sbloccaAudio(); sbloccaVoce(); schermoAcceso(); window.FR?.sblocca?.();
   if (localStorage.getItem('fdc_musica') !== 'no') window.FR?.musica(true);
+  window.FR?.effetti?.(localStorage.getItem('fdc_effetti') !== 'no');
   if (!q.has('noschermo')) {
     const d = document.documentElement;
     try { await (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); } catch (e) { /* ok */ }

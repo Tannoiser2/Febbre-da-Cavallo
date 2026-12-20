@@ -22,6 +22,7 @@ var cfg := {
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
 	"versione": "carte",    # "carte" (predefinita) oppure "token"
+	"libera": false,        # puntata libera: ognuno distribuisce 10 quote sui cavalli invece di prendere una pila
 }
 
 # stato
@@ -202,8 +203,12 @@ func gioca_corsa() -> void:
 		_log("versione carte")
 	cambiato.emit()
 	await v.aggiorna()
-	await v.dici(Dati.frase("pile"), "busta")
-	await _scegli_pile()
+	if libera():
+		await v.dici("Puntate libere! Ognuno distribuisce le sue 10 quote sui cavalli che preferisce.", "busta")
+		await _scegli_puntate()
+	else:
+		await v.dici(Dati.frase("pile"), "busta")
+		await _scegli_pile()
 	for g in giocatori:
 		g["saldo"] -= cfg["posta"]
 	fase = "corsa"
@@ -233,6 +238,63 @@ func _scegli_pile() -> void:
 		liberi.erase(r["uid"])
 		cambiato.emit()
 		await v.pila_scelta(r["uid"], int(r["k"]))
+
+## Puntata libera: ogni giocatore distribuisce 10 quote sugli 8 cavalli (anche tutte su uno).
+## La risposta del telefono è "q0,q1,...,q7".
+func _scegli_puntate() -> void:
+	pile = []
+	var liberi := []
+	for g in giocatori:
+		liberi.append(g["uid"])
+		g["pila"] = -1
+	var op := []
+	for c in 8:
+		op.append({"k": c, "t": Dati.nome(c), "c": Dati.CAVALLI[c]["colore"], "ok": true})
+	while liberi.size():
+		var r: Dictionary = await _chiedi(liberi, "puntate", "Distribuisci le tue 10 quote", op,
+			{"sotto": "Costa %s. Puoi mettere anche tutte le quote su un cavallo solo." % euro(cfg["posta"]), "scopo": "puntate", "quote": QUOTE_LIBERE})
+		var g := trova(r["uid"])
+		var q: Array = puntate_da_testo(str(r["k"]))
+		var pl := []
+		for c in 8:
+			if q[c] > 0:
+				pl.append({"c": c, "q": q[c]})
+		pile.append(pl)
+		g["pila"] = pile.size() - 1
+		liberi.erase(r["uid"])
+		cambiato.emit()
+		await v.pila_scelta(r["uid"], giocatori.find(g))
+
+const QUOTE_LIBERE := 10
+
+func libera() -> bool:
+	return bool(cfg.get("libera", false))
+
+## "q0,...,q7" -> 8 numeri (vuoto se non sono 8 numeri da 0 a 10 che fanno 10)
+static func puntate_da_testo(t: String) -> Array:
+	var pz := t.split(",")
+	if pz.size() != 8:
+		return []
+	var q := []
+	var tot := 0
+	for x in pz:
+		if not x.is_valid_int():
+			return []
+		var n := int(x)
+		if n < 0 or n > QUOTE_LIBERE:
+			return []
+		q.append(n)
+		tot += n
+	return q if tot == QUOTE_LIBERE else []
+
+func quote_su(cid: int) -> int:
+	var t := 0
+	for g in giocatori:
+		if g["pila"] >= 0 and g["pila"] < pile.size():
+			for x in pile[g["pila"]]:
+				if x["c"] == cid:
+					t += x["q"]
+	return t
 
 # ------------------------------------------------------------------ turno
 func occupate(tranne := -99) -> Dictionary:
@@ -707,7 +769,7 @@ func risolvi_carta(uid: String, cid: int, verde: bool, origine: int, prof: int, 
 	await v.aggiorna()
 
 func _catena(uid: String, cid: int, origine: int, prof: int, visti: Dictionary) -> void:
-	if (not cfg["cattiva"] and not carte()) or vincitore >= 0:
+	if not cfg["cattiva"] or vincitore >= 0:
 		return
 	var c: Dictionary = cavalli[cid]
 	if c["zoppo"] or c["cella"] < 0:
@@ -715,8 +777,7 @@ func _catena(uid: String, cid: int, origine: int, prof: int, visti: Dictionary) 
 	var tc := token_nella_colonna(c["cella"])
 	if tc < 0 or visti.has(tc):
 		return
-	if not carte():
-		await v.dici("Effetto multiplo! Un altro token...", "sorpreso")
+	await v.dici("Effetto multiplo! Un altro %s..." % ("carta" if carte() else "token"), "sorpreso")
 	await risolvi_casella(uid, cid, false, origine, prof + 1, visti)
 
 func applica(uid: String, cid: int, tipo: String, origine: int, prof: int, cella_token: int, visti := {}) -> void:
@@ -774,12 +835,47 @@ func applica(uid: String, cid: int, tipo: String, origine: int, prof: int, cella
 			await v.dici("Rimescola! Tutte le carte sulla pista tornano nel mazzo.", "disperato")
 		"paga":
 			var g := trova(uid)
-			if not g.is_empty() and cfg["posta"] > 0:
+			if libera() and not g.is_empty() and g["pila"] >= 0:
+				# con la puntata libera si compra una quota in più, su un cavallo a scelta
+				var k: int = await chiedi_cavallo(uid, "Su quale cavallo metti la quota in più?", range(8), "paga_quota")
+				var costo: float = cfg["posta"] / float(QUOTE_LIBERE)
+				var messa := false
+				for x in pile[g["pila"]]:
+					if x["c"] == k:
+						x["q"] += 1
+						messa = true
+				if not messa:
+					pile[g["pila"]].append({"c": k, "q": 1})
+				g["saldo"] -= costo
+				extra_montepremi += costo
+				cambiato.emit()
+				v.segreto_cambiato(uid)
+				await v.dici("%s compra un'altra quota%s!" % [nome_g(uid), (" (" + euro(costo) + " nel montepremi)") if costo > 0 else ""], "soldi")
+			elif not g.is_empty() and cfg["posta"] > 0:
 				g["saldo"] -= cfg["posta"]
 				extra_montepremi += cfg["posta"]
 				await v.dici("%s paga un'altra quota: %s in più nel montepremi!" % [nome_g(uid), euro(cfg["posta"])], "soldi")
 			else:
 				await v.dici("%s dovrebbe pagare un'altra quota... ma si gioca per la gloria!" % nome_g(uid), "ride")
+		"spazza":
+			# le carte dietro l'ultimo cavallo non servono più: tornano nel mazzo
+			var minp := 99999.0
+			for x in cavalli:
+				var cc: int = x["cella_zoppo"] if x["zoppo"] else x["cella"]
+				minp = min(minp, pista.progresso(cc))
+			var via := []
+			for t in token.keys():
+				if t != cella_token and pista.celle[t]["s1"] < minp:
+					via.append(t)
+			for t in via:
+				if carte():
+					mazzo.append(int(token[t]))
+				else:
+					sacchetto.append(token[t])
+				token.erase(t)
+			mazzo.shuffle()
+			await v.token_via(via)
+			await v.dici("Pulizia! %d carte dietro l'ultimo cavallo tornano nel mazzo." % via.size(), "ride")
 		"supera2":
 			var da3: int = c["cella"]
 			await _supera(uid, cid, 2)
@@ -979,6 +1075,12 @@ func montepremi() -> float:
 	return cfg["posta"] * giocatori.size() + extra_montepremi
 
 func quota_euro() -> float:
+	if libera():
+		# tutto il montepremi si divide tra le quote puntate sul vincente
+		if vincitore < 0:
+			return 0.0
+		var t := quote_su(vincitore)
+		return montepremi() / float(t) if t > 0 else 0.0
 	return montepremi() / float(quote_totali())
 
 func euro(x: float) -> String:
@@ -1050,6 +1152,12 @@ func scelta_automatica(d: Dictionary, uid: String):
 		for t in pile[g["pila"]]:
 			valore[t["c"]] += t["q"]
 	match d.get("scopo", ""):
+		"puntate":
+			var q := [0, 0, 0, 0, 0, 0, 0, 0]
+			var preferiti := [randi() % 8, randi() % 8, randi() % 8]
+			for i in QUOTE_LIBERE:
+				q[preferiti[randi() % 3] if randf() < 0.8 else randi() % 8] += 1
+			return ",".join(q.map(func(x): return str(x)))
 		"muovi", "attiva", "tre":
 			ok.sort_custom(func(a, b): return valore[int(a["k"])] > valore[int(b["k"])])
 			if randf() < 0.75:

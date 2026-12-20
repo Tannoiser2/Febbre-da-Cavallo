@@ -77,7 +77,7 @@ rientra Disattivo al turno successivo dei cavalli. Nella sala d'attesa si scegli
 
 ## La versione con le carte
 
-Nella sala d'attesa, **Carte o token**: si parte con le carte (predefinite); i token sono l'opzione. Con le carte (32 carte del film, in `assets/carte`):
+Nella sala d'attesa, **Carte o token**: si parte con le carte (predefinite); i token sono l'opzione. Con le carte (33 carte del film, in `assets/carte`):
 - la pista si compone **a ogni corsa** con i pezzi: rettilineo (3 corsie, 3 file), strettoia (la corsia interna è
   siepe: 2 corsie), curve da 45 gradi (caselle 1, 1, 2), 90 (1, 2, 3) e 180 (2, 3, 4); le due testate escono a
   caso (180, 90+90, 90+45+45, 45+90+45, quattro da 45) e c'è una strettoia per lato. Pista corta, media o lunga =
@@ -88,27 +88,42 @@ Nella sala d'attesa, **Carte o token**: si parte con le carte (predefinite); i t
   *Scarta dopo l'uso* la carta lascia la pista e torna nel mazzo;
 - talloncini da 1 a 4 (10 quote per cavallo), posta proposta 10 euro;
 - effetti in più rispetto ai token: ultimo cavallo +2/+3, primo cavallo disattivato, supera i due cavalli davanti,
-  cavallo -2, cavallo +4, cavallo riattivato, rimescola (le carte sulla pista tornano nel mazzo), paga un'altra
-  quota (chi ha pescato la carta paga un'altra posta, che va nel montepremi);
+  cavallo -2, cavallo +4, cavallo riattivato, rimescola (le carte sulla pista tornano nel mazzo), **Tutti a casa!**
+  (le carte dietro l'ultimo cavallo tornano nel mazzo; sotto: cavallo +1, scarta dopo l'uso), paga un'altra
+  quota (chi ha pescato la carta paga un'altra posta, che va nel montepremi; con la puntata libera compra invece
+  una quota in più da mettere su un cavallo a scelta);
 - **Modifica carte** sceglie quali carte ci sono nel mazzo.
+
+Regole comuni alle due versioni:
+- se il punteggio porterebbe un cavallo sulla casella di un altro cavallo, può fermarsi nella casella prima, se è
+  libera;
+- un cavallo spostato da un effetto esegue la carta (o il token) della casella dove finisce **solo** con l'opzione
+  **Effetto multiplo**.
+
+## Puntate libere
+
+Opzione **Puntate** nella sala d'attesa: al posto delle pile di talloncini ogni giocatore distribuisce dal telefono
+le sue **10 quote** sui cavalli che vuole (anche tutte su uno). A fine corsa tutto il montepremi si divide per il
+numero di quote puntate sul cavallo vincente, e ognuno prende in proporzione alle sue quote.
 
 ## Il telefono
 
-- In alto il proprio nome e ritratto; sotto il fumetto del cronista.
-- Gli otto cavalli sono sempre visibili (grigi quelli Disattivi), con nell'angolo le quote che hai su quel cavallo;
-  quando devi scegliere un cavallo si illuminano quelli validi.
+- In alto il titolo; nella riga sotto il cerchio col personaggio e "Nome (Personaggio)"; poi il fumetto del cronista.
+- Gli otto cavalli sono sempre visibili (grigi quelli Disattivi); il pulsante **I tuoi talloncini** mostra (e
+  nasconde) sui cavalli il cerchio rosso con le tue quote, senza aprire riquadri.
 - Sotto i cavalli il pulsante **Tira il dado**. Per muovere si tocca un cavallo: compare il pezzo di pista in
   verticale (si va verso l'alto, corsia interna a sinistra) con le caselle dove può arrivare e, accanto, i token o
-  le carte della colonna; la TV intanto inquadra quel cavallo. I cavalli stanno in colonna a sinistra e la pista a
-  destra: si tocca un cavallo per guardarlo e poi direttamente la casella d'arrivo (o ARRIVO) per muoverlo.
-- I talloncini stanno in un box chiuso: si apre e si chiude toccandolo.
+  le carte della colonna; la TV intanto inquadra quel cavallo. In alto la pista con le carte accanto, sotto solo i
+  cavalli che si possono muovere, con le tue quote: si tocca un cavallo per guardarlo e poi direttamente la casella
+  d'arrivo (o ARRIVO) per muoverlo.
 - Quando tocca a te il telefono suona e lo schermo lampeggia; sui telefoni Android vibra anche (su iPhone le
   pagine web non possono far vibrare il telefono).
 
 ## Comandi sulla TV
 
 In alto a sinistra: **Schermo intero**, **Voce sì/no**, **Musica sì/no** (la sigla del film in loop, che si abbassa
-quando parla il cronista), **Ritratti: a destra / in basso** (cambia al volo la disposizione dello schermo), **Decidi tu** (se qualcuno si è addormentato: la TV
+quando parla il cronista), **Effetti sì/no** (galoppo, nitriti, folla che esulta quando un cavallo passa in testa
+e all'arrivo, tonfo del cavallo azzoppato; sono suoni sintetizzati da `tools/sintesi_effetti.py`), **Ritratti: a destra / in basso** (cambia al volo la disposizione dello schermo), **Decidi tu** (se qualcuno si è addormentato: la TV
 sceglie al suo posto; lo fa comunque da sola dopo 90 secondi, 25 nella corsa al dado). Se la TV si ricarica,
 nella sala d'attesa compare **Riprendi la corsa interrotta** accanto a **Nuova corsa!**: si riparte dall'ultimo
 turno con la stanza e i telefoni di prima, oppure si ricomincia da capo. Ogni volta che si apre la TV la stanza ha

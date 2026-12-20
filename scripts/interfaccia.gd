@@ -36,6 +36,7 @@ var comandi: VBoxContainer
 var bt_decidi: Button
 var bt_voce: Button
 var bt_musica: Button
+var bt_effetti: Button
 var bt_dispo: Button
 var disposizione := "destra"   # "destra": ritratti in colonna a destra; "sotto": in fila in basso
 var sala: Control
@@ -57,6 +58,7 @@ var sala_togli: Button
 var _sacchetto_testo := ""
 var _mazzo_testo := ""
 var sala_opzioni := {}
+var pile_titolo: Label
 var pile_box: Control
 var pile_celle := []
 var finale: Control
@@ -183,6 +185,9 @@ func _crea_comandi() -> void:
 	bt_musica = bottone("Musica: sì", 22, Color("#3d5a80"))
 	bt_musica.pressed.connect(func(): comando.emit("musica", null))
 	comandi.add_child(bt_musica)
+	bt_effetti = bottone("Effetti: sì", 22, Color("#3d5a80"))
+	bt_effetti.pressed.connect(func(): comando.emit("effetti", null))
+	comandi.add_child(bt_effetti)
 	bt_dispo = bottone("Ritratti: a destra", 22, Color("#3d5a80"))
 	bt_dispo.pressed.connect(func(): comando.emit("disposizione", null))
 	comandi.add_child(bt_dispo)
@@ -266,7 +271,10 @@ func aggiorna_classifica(m: Motore) -> void:
 		r["nome"].add_theme_color_override("font_color", SCURO if c["attivo"] else Color("#8a7a6a"))
 	if m.giocatori.size():
 		montepremi.text = "MONTEPREMI " + m.euro(m.montepremi()).to_upper() if m.cfg["posta"] > 0 else "PER LA GLORIA"
-		quota_lbl.text = ("una quota vale " + m.euro(m.quota_euro())) if m.cfg["posta"] > 0 else "contano le quote"
+		if m.libera() and m.vincitore < 0:
+			quota_lbl.text = "puntate libere: vince chi ha quote sul primo"
+		else:
+			quota_lbl.text = ("una quota vale " + m.euro(m.quota_euro())) if m.cfg["posta"] > 0 else "contano le quote"
 	else:
 		montepremi.text = ""
 	for c in lista_giocatori.get_children():
@@ -873,6 +881,7 @@ func _crea_sala() -> void:
 	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
 	_opzione(dx, "corsa_dado", "Corsa al dado", [["sì", true], ["no", false]], true)
 	_opzione(dx, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
+	_opzione(dx, "libera", "Puntate", [["pile di talloncini", false], ["libere (10 quote a testa)", true]], false)
 	_opzione(dx, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)
 	var rs := HBoxContainer.new()
 	rs.add_theme_constant_override("separation", 8)
@@ -1010,7 +1019,7 @@ func mostra_opzioni_versione(v: String) -> void:
 	ls.text = "Carte" if v == "carte" else "Sacchetto"
 	bt_sacchetto.text = _mazzo_testo if v == "carte" else _sacchetto_testo
 
-## Finestra per scegliere quali delle 32 carte ci sono nel mazzo
+## Finestra per scegliere quali delle carte ci sono nel mazzo
 func _crea_mazzo() -> void:
 	mazzo_box = ColorRect.new()
 	(mazzo_box as ColorRect).color = Color(0, 0, 0, 0.5)
@@ -1156,6 +1165,7 @@ func _crea_pile() -> void:
 	var t := etichetta("SCEGLIETE LA PILA DI TALLONCINI", f_titolo, 50, ROSSO)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	pile_titolo = t
 	var g := GridContainer.new()
 	g.columns = 4
 	g.add_theme_constant_override("h_separation", 18)
@@ -1172,14 +1182,19 @@ func _crea_pile() -> void:
 		var l := etichetta("PILA " + Dati.LETTERE_PILE[i], f_titolo, 46, SCURO)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vv.add_child(l)
+		l.clip_text = true
 		var chi := etichetta("libera", f_testo, 30, Color("#8a7a6a"))
 		chi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vv.add_child(chi)
 		g.add_child(p)
-		pile_celle.append({"p": p, "chi": chi})
+		pile_celle.append({"p": p, "chi": chi, "l": l})
 
 func mostra_pile(m: Motore) -> void:
 	pile_box.visible = true
+	pile_titolo.text = "SCEGLIETE LA PILA DI TALLONCINI"
+	for i in 10:
+		pile_celle[i]["l"].text = "PILA " + Dati.LETTERE_PILE[i]
+		pile_celle[i]["l"].add_theme_font_size_override("font_size", 46)
 	for i in 10:
 		pile_celle[i]["p"].visible = i < m.pile.size()
 	for i in m.pile.size():
@@ -1189,6 +1204,21 @@ func mostra_pile(m: Motore) -> void:
 	for g in m.giocatori:
 		if g["pila"] >= 0:
 			pila_presa(g["pila"], g["nome"])
+
+## Puntata libera: una casella per giocatore, diventa rossa quando ha distribuito le sue quote
+func mostra_puntate(m: Motore) -> void:
+	pile_box.visible = true
+	pile_titolo.text = "DISTRIBUITE LE VOSTRE 10 QUOTE"
+	for i in 10:
+		pile_celle[i]["p"].visible = i < m.giocatori.size()
+	for i in m.giocatori.size():
+		var g: Dictionary = m.giocatori[i]
+		pile_celle[i]["l"].text = str(g["nome"]).split(" (")[0]
+		pile_celle[i]["l"].add_theme_font_size_override("font_size", 34)
+		var fatto: bool = g["pila"] >= 0
+		pile_celle[i]["chi"].text = "fatto!" if fatto else "sta puntando..."
+		pile_celle[i]["chi"].add_theme_color_override("font_color", Color.WHITE if fatto else Color("#8a7a6a"))
+		pile_celle[i]["p"].add_theme_stylebox_override("panel", stile(ROSSO if fatto else Color("#f7e2b0"), Color("#5a0a0a") if fatto else Color("#8a5a2a"), 16, 4))
 
 func pila_presa(i: int, nome: String) -> void:
 	pile_celle[i]["chi"].text = nome

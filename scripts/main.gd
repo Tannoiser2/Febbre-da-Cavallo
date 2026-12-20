@@ -22,6 +22,7 @@ var _n_bot := 0
 var _frase := ""
 var _salvata := ""
 var musica_attiva := true
+var effetti_attivi := true
 
 func _ready() -> void:
 	randomize()
@@ -59,6 +60,9 @@ func _ready() -> void:
 	ui.mostra_opzioni_versione(m.cfg["versione"])
 	musica_attiva = rete.carica("fdc_musica") != "no"
 	ui.bt_musica.text = "Musica: " + ("sì" if musica_attiva else "no")
+	effetti_attivi = rete.carica("fdc_effetti") != "no"
+	ui.bt_effetti.text = "Effetti: " + ("sì" if effetti_attivi else "no")
+	rete.effetti(effetti_attivi)
 	imposta_disposizione("sotto" if rete.carica("fdc_disposizione") == "sotto" else "destra")
 	if rete.web:
 		# ogni volta che si apre la TV la stanza è nuova (codice nuovo): i telefoni della serata
@@ -133,6 +137,10 @@ func _azione(uid: String, e: Dictionary) -> void:
 	if not _domanda["per"].has(uid):
 		return
 	var ks := str(e.get("k"))
+	if _domanda.get("tipo", "") == "puntate":
+		if Motore.puntate_da_testo(ks).size() == 8:
+			_risposta = {"uid": uid, "k": ks}
+		return
 	if ks.contains(":") and _domanda.has("anteprime"):
 		# cavallo e casella insieme ("cavallo:casella", -2 = traguardo)
 		var pz := ks.split(":")
@@ -202,6 +210,8 @@ func _comando(nome: String, valore) -> void:
 					imposta_velocita(float(v))
 				"cattiva":
 					m.cfg["cattiva"] = bool(v)
+				"libera":
+					m.cfg["libera"] = bool(v)
 				"versione":
 					m.cfg["versione"] = str(v)
 					ui.imposta_opzione("versione", str(v))
@@ -226,6 +236,11 @@ func _comando(nome: String, valore) -> void:
 			vista.voce_attiva = not vista.voce_attiva
 			rete.voce(vista.voce_attiva)
 			ui.bt_voce.text = "Voce: " + ("sì" if vista.voce_attiva else "no")
+		"effetti":
+			effetti_attivi = not effetti_attivi
+			rete.effetti(effetti_attivi)
+			rete.salva("fdc_effetti", "" if effetti_attivi else "no")
+			ui.bt_effetti.text = "Effetti: " + ("sì" if effetti_attivi else "no")
 		"musica":
 			musica_attiva = not musica_attiva
 			rete.musica(musica_attiva)

@@ -12,6 +12,32 @@ export function sbloccaAudio() {
 }
 export function setAudio(v) { audioAttivo = v; }
 
+// Effetti sonori dell'ippodromo (galoppo, nitriti, folla, cavallo azzoppato): file in audio/effetti,
+// si possono spegnere dalla TV. Se un file non si carica si usa il suono sintetizzato.
+export let effettiAttivi = true;
+const buffer = {};
+let galoppoSorg = null;
+export function setEffetti(v) { effettiAttivi = !!v; if (!v) SUONI.galoppo_stop(); }
+export async function caricaEffetti() {
+  sbloccaAudio();
+  if (!ctx) return;
+  for (const n of ['galoppo', 'nitrito', 'nitrito2', 'folla', 'folla_arrivo', 'azzoppato']) {
+    if (buffer[n]) continue;
+    try {
+      const r = await fetch(`audio/effetti/${n}.mp3?v=1`);
+      buffer[n] = await ctx.decodeAudioData(await r.arrayBuffer());
+    } catch (e) { /* resta il sintetizzato */ }
+  }
+}
+function effetto(n, vol = 0.6, loop = false) {
+  if (!ctx || !audioAttivo || !effettiAttivi || !buffer[n]) return null;
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buffer[n]; src.loop = loop; g.gain.value = vol;
+  src.connect(g).connect(ctx.destination);
+  src.start();
+  return src;
+}
+
 function nota(f, t0, dur, tipo = 'sine', vol = 0.2, f2 = null) {
   if (!ctx || !audioAttivo) return;
   const o = ctx.createOscillator(), g = ctx.createGain();
@@ -62,13 +88,26 @@ export const SUONI = {
     rumore(0.8, 1.6, 0.12, 1500);
   },
   peccato() { nota(392, 0, 0.25, 'sawtooth', 0.07); nota(370, 0.25, 0.25, 'sawtooth', 0.07); nota(349, 0.5, 0.25, 'sawtooth', 0.07); nota(330, 0.75, 0.6, 'sawtooth', 0.07, 300); },
+  nitrito() { effetto(Math.random() < 0.5 ? 'nitrito' : 'nitrito2', 0.5); },
+  folla() { effetto('folla', 0.45); },
+  folla_arrivo() { effetto('folla_arrivo', 0.6); },
+  azzoppato() { if (!effetto('azzoppato', 0.6)) SUONI.ahi(); },
   galoppo_via() {
     clearInterval(galoppoInt);
+    try { galoppoSorg?.stop(); } catch (e) { /* ok */ }
+    galoppoSorg = null;
+    if (!effettiAttivi) return;
+    galoppoSorg = effetto('galoppo', 0.55, true);
+    if (galoppoSorg) return;
     const passo = () => { zoccolo(0); zoccolo(0.09, 0.16); zoccolo(0.17, 0.2); };
     passo();
     galoppoInt = setInterval(passo, 360);
   },
-  galoppo_stop() { clearInterval(galoppoInt); galoppoInt = null; },
+  galoppo_stop() {
+    clearInterval(galoppoInt); galoppoInt = null;
+    try { galoppoSorg?.stop(); } catch (e) { /* ok */ }
+    galoppoSorg = null;
+  },
 };
 export function suona(n) { try { SUONI[n]?.(); } catch (e) { /* ok */ } }
 

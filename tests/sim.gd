@@ -54,6 +54,8 @@ func _init() -> void:
 		m.cfg["token_sempre"] = i % 2 == 0
 		m.cfg["cattiva"] = i % 4 < 2
 		m.cfg["versione"] = "carte" if i % 3 == 1 else "token"
+		m.cfg["libera"] = i % 5 == 2
+		m.cfg["posta"] = 10.0
 		if i % 5 == 0:
 			m.cfg["sacchetto"] = {"piu3": 4, "indietro": 4, "tre": 3, "azzoppato": 3, "allarme": 0}
 		m.v = VistaVuota.new()
@@ -73,6 +75,21 @@ func _init() -> void:
 		var tot_q := 0
 		for r in m.risultati:
 			tot_q += r["quote"]
+		if m.libera():
+			var premi := 0.0
+			for r in m.risultati:
+				premi += r["premio"]
+			if tot_q > 0 and absf(premi - m.montepremi()) > 0.01:
+				_err += 1
+				print("puntata libera: premi %.2f invece di %.2f" % [premi, m.montepremi()])
+			for pl in m.pile:
+				var t := 0
+				for x in pl:
+					t += x["q"]
+				if t < 10:
+					_err += 1
+					print("puntata libera: %d quote" % t)
+			continue
 		if tot_q != m.quote_totali():
 			_err += 1
 			print("quote vincenti %d invece di %d" % [tot_q, m.quote_totali()])
@@ -104,11 +121,11 @@ func _controlla(m: Motore) -> void:
 		return
 	if m.carte():
 		var tot: int = m.mazzo.size() + m.token.size()
-		_carte = max(_carte, 32 - m.mazzo.size())
-		if tot != 32:
+		_carte = max(_carte, Dati.CARTE.size() - m.mazzo.size())
+		if tot != Dati.CARTE.size():
 			_err += 1
-			print("carte: %d invece di 32 " % tot, m.registro.slice(-4))
-			m.mazzo = range(32).filter(func(x): return not m.token.values().has(x))
+			print("carte: %d invece di %d " % [tot, Dati.CARTE.size()], m.registro.slice(-4))
+			m.mazzo = range(Dati.CARTE.size()).filter(func(x): return not m.token.values().has(x))
 	var occ := {}
 	for c in m.cavalli:
 		if c["cella"] >= 0 and not c["zoppo"]:
