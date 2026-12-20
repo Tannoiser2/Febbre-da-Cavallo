@@ -64,6 +64,14 @@ await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: 'Ch
 const op = ['King', 'Soldatino', 'Dartagnan', 'Apocalisse', 'Can Can', 'Piripicchio', "'O Sole Mio", 'Uragano'].map((t, k) => ({ k, t, c: ['#d62828', '#f2c200', '#1f5fd6', '#2a9d3f', '#8e44ad', '#f77f00', '#ff5fa2', '#2b2b2b'][k], ok: true }));
 await scena({ fase: 'pile', cfg: { libera: true }, domanda: { id: 5, per: 'io', tipo: 'puntate', titolo: 'Distribuisci le tue 10 quote', sotto: 'Costa 10 euro.', opzioni: op, quote: 10 } }, '3_puntate',
   async (p) => { for (let i = 0; i < 4; i++) await p.click('[data-p="2:1"]'); await p.click('[data-p="5:1"]'); });
+// completa a 10 e manda: la risposta deve stare nei 12 caratteri delle regole di Firebase
+for (let i = 0; i < 5; i++) await tel[0].click('[data-p="7:1"]');
+await tel[0].click('button.verde.grande');
+await tv.waitForTimeout(1200);
+const az = await tv.evaluate(async () => window.R.get(window.RADICE + '/PROV/azioni'));
+const ks = Object.values(az || {}).map((x) => x.k);
+console.log('risposte puntate:', ks, ks.every((k) => k.length <= 12) ? 'OK' : 'TROPPO LUNGHE');
+await tel[0].screenshot({ path: `${out}/3b_inviato.png` });
 const celle = [];
 for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: false, tok: (l === 0 && r % 4 === 2) ? r % 30 : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
 const ant = { lo: 0, hi: 12, celle, arrivo: false };

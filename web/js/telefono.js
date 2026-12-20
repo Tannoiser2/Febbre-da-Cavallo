@@ -17,6 +17,10 @@ let ultimaDomanda = -1;
 let festeggiato = -1;
 let puntate = [0, 0, 0, 0, 0, 0, 0, 0];
 let puntatePer = -1;
+let puntateInviate = '';
+let corsaPuntate = null;   // se la TV ripete la domanda (altri stanno ancora puntando) le si rimanda da sole
+// 8 caratteri, uno per cavallo (A = 10): le regole di Firebase accettano risposte di al massimo 12 caratteri
+const codicePuntate = (q) => q.map((x) => (x >= 10 ? 'A' : String(x))).join('');
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function euro(x) {
@@ -239,6 +243,9 @@ function domanda() {
   const d = S?.domanda;
   if (!d || !d.per || !d.per.includes(uid)) return '';
   if (d.tipo === 'prendi') return '';
+  // una corsa nuova: puntate da rifare
+  if (d.tipo === 'puntate' && corsaPuntate !== S.corsa) { corsaPuntate = S.corsa; puntateInviate = ''; puntatePer = -1; }
+  if (d.tipo === 'puntate' && puntateInviate && inviato !== d.id) setTimeout(() => rispondi(puntateInviate), 0);
   if (inviato === d.id) return `<div class="box"><div class="inviato">Fatto! Guarda la TV...</div></div>`;
   let corpo = '';
   const op = d.opzioni || [];
@@ -253,7 +260,7 @@ function domanda() {
     corpo = `<div class="dadi">${op.map((o) => `<button class="dado ${o.e ? 'doppio' : ''}" data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${o.e ? `+${o.n}<br>-${o.n}` : '+' + esc(o.n)}${o.v ? '<span class="pv"></span>' : ''}</button>`).join('')}</div>
       <p class="piccolo">Il pallino verde fa pescare un token; con +N -N puoi anche tornare indietro.</p>`;
   } else if (d.tipo === 'puntate') {
-    if (puntatePer !== d.id) { puntatePer = d.id; puntate = [0, 0, 0, 0, 0, 0, 0, 0]; }
+    if (puntatePer < 0) { puntatePer = d.id; puntate = [0, 0, 0, 0, 0, 0, 0, 0]; }
     const tot = puntate.reduce((a, b) => a + b, 0);
     const resto = (d.quote || 10) - tot;
     corpo = `<div class="puntate">${op.map((o) => `<div class="riga-p" style="border-color:${esc(o.c)}">
@@ -261,7 +268,7 @@ function domanda() {
       <div class="pq"><button class="pm" data-p="${o.k}:-1" ${puntate[o.k] > 0 ? '' : 'disabled'}><span class="meno"></span></button>
       <span class="q">${puntate[o.k]}</span>
       <button class="pm" data-p="${o.k}:1" ${resto > 0 ? '' : 'disabled'}><span class="meno"></span><span class="meno su"></span></button></div></div>`).join('')}</div>
-      <button class="verde grande" data-k="${puntate.join(',')}" ${resto === 0 ? '' : 'disabled'}>${resto === 0 ? 'PUNTA!' : `Ancora ${resto} ${resto === 1 ? 'quota' : 'quote'}`}</button>`;
+      <button class="verde grande" data-k="${codicePuntate(puntate)}" ${resto === 0 ? '' : 'disabled'}>${resto === 0 ? 'PUNTA!' : `Ancora ${resto} ${resto === 1 ? 'quota' : 'quote'}`}</button>`;
   } else if (d.tipo === 'pila') {
     corpo = `<div class="scelte quattro">${op.map((o) => `<button data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${esc(o.t.replace('Pila ', ''))}</button>`).join('')}</div>`;
   } else {
@@ -318,7 +325,7 @@ function disegna() {
       const conCavalli = (S.fase === 'corsa' || S.fase === 'svela') && !ris;
       if (!tira) h += d;
       h += cronista();
-      if (S.fase === 'pile' && !d) h += `<div class="box"><p>Gli altri stanno scegliendo la pila...</p></div>`;
+      if (S.fase === 'pile' && !d) h += `<div class="box"><p>${S.cfg?.libera ? 'Fatto! Gli altri stanno ancora puntando...' : 'Gli altri stanno scegliendo la pila...'}</p></div>`;
       if (conCavalli) h += cavalli(dd);
       if (tira) h += d;
       if (ris) h += talloncini(S.vincitore);
@@ -365,6 +372,7 @@ function richiamo(tipo) {
 async function rispondi(k) {
   const d = S?.domanda;
   if (!d || inviato === d.id) return;
+  if (d.tipo === 'puntate') puntateInviate = String(k);
   inviato = d.id;
   suona('click');
   disegna();

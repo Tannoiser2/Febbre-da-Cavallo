@@ -270,9 +270,14 @@ const QUOTE_LIBERE := 10
 func libera() -> bool:
 	return bool(cfg.get("libera", false))
 
-## "q0,...,q7" -> 8 numeri (vuoto se non sono 8 numeri da 0 a 10 che fanno 10)
+## "q0,...,q7" oppure 8 caratteri (0-9, A = 10: le regole di Firebase vogliono risposte di al massimo 12 caratteri)
+## -> 8 numeri (vuoto se non sono 8 numeri da 0 a 10 che fanno 10)
 static func puntate_da_testo(t: String) -> Array:
 	var pz := t.split(",")
+	if pz.size() == 1 and t.length() == 8:
+		pz = []
+		for ch in t:
+			pz.append("10" if ch == "A" else ch)
 	if pz.size() != 8:
 		return []
 	var q := []
