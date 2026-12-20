@@ -10,12 +10,12 @@ body {
 }
 #app { max-width: 560px; margin: 0 auto; padding: 10px 12px 40px; }
 h1, h2, h3, .titolo { font-family: 'Bangers', sans-serif; font-weight: normal; letter-spacing: .5px; margin: 0; }
-.testata { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 8px; }
-.testata img.titolo { width: 78%; max-width: 360px; align-self: center; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
-.testata .io { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
-.testata .io .mio-ritratto { border-radius: 50%; width: 54px !important; height: 54px; }
+.testata { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 6px; }
+.testata .riga1 { display: flex; align-items: center; gap: 10px; }
+.testata img.titolo { flex: 1 1 auto; min-width: 0; width: 70%; max-width: 330px; margin: 0 auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+.testata .riga1 .mio-ritratto { width: 64px !important; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+.testata .io { display: flex; align-items: baseline; gap: 10px; width: 100%; min-width: 0; }
 .testata .io .nome { flex: 1 1 auto; min-width: 0; font-family: 'Bangers'; font-size: 26px; color: var(--giallo); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.testata .io .nome small { font-family: 'Barlow'; font-size: 18px; color: var(--crema); }
 .testata .io .stanza { flex: none; color: var(--crema); font-size: 14px; opacity: .8; }
 .testata .chi { margin-left: auto; text-align: right; color: var(--crema); font-size: 17px; line-height: 1.1; }
 .mio-ritratto { width: 64px !important; height: 64px; border-radius: 10px; border: 3px solid var(--giallo); flex: none; }
@@ -179,3 +179,16 @@ body.lampo::after { content: ''; position: fixed; inset: 0; background: #fff; po
 .pm:disabled .meno { background: #999; }
 
 .scegli .cavalli.fissi .cavallo { font-size: 21px; padding: 7px 8px; }
+
+/* schermata della corsa: blocchi ad altezza fissa */
+.cronista.fisso { height: 74px; margin: 4px 0 6px; }
+.cronista.fisso .fumetto { height: 70px; overflow: hidden; margin-left: 62px; display: flex; align-items: center; line-height: 1.15; }
+.gialla { height: 70px; background: #6b4a2a; border: 3px solid var(--giallo); border-radius: 14px; padding: 4px 10px; margin: 6px 0 8px;
+  display: flex; flex-direction: column; justify-content: center; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.gialla .g1 { font-family: 'Bangers'; font-size: 30px; color: var(--giallo); text-align: center; line-height: 1.05; white-space: nowrap; overflow: hidden; text-shadow: 0 2px 2px rgba(0,0,0,.5); }
+.gialla .g2 { font-size: 15px; color: var(--crema); text-align: center; line-height: 1.15; max-height: 34px; overflow: hidden; }
+.zona-dado { min-height: 120px; }
+.zona-dado .grande { margin-top: 4px; }
+.tasto-tal.grigio { background: #7a6a5a; }
+.selfie { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+.selfie img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid var(--giallo); }

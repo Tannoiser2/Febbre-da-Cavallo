@@ -335,6 +335,34 @@ func sotto_banner(sotto: String) -> void:
 	banner.reset_size()
 	banner.position.x = size.x / 2.0 - banner.size.x / 2.0 - 120
 
+## Selfie dei giocatori (al posto del personaggio): uid -> texture
+var foto_tex := {}
+var _foto_testo := {}
+
+## Il telefono manda il selfie come JPEG in base64 ("data:image/jpeg;base64,..."); "" lo toglie. true se è cambiato.
+func imposta_foto(uid: String, dati: String) -> bool:
+	if _foto_testo.get(uid, "") == dati:
+		return false
+	_foto_testo[uid] = dati
+	foto_tex.erase(uid)
+	var i := dati.find("base64,")
+	if i >= 0:
+		var buf := Marshalls.base64_to_raw(dati.substr(i + 7))
+		var img := Image.new()
+		var err := img.load_jpg_from_buffer(buf)
+		if err != OK:
+			err = img.load_png_from_buffer(buf)
+		if err == OK:
+			foto_tex[uid] = ImageTexture.create_from_image(img)
+	_giro_chiave = ""
+	return true
+
+## Ritratto da mostrare per un giocatore: il suo selfie se l'ha fatto, altrimenti il personaggio
+func tex_giocatore(g: Dictionary) -> Texture2D:
+	if foto_tex.has(g.get("uid", "")):
+		return foto_tex[g["uid"]]
+	return tex_ritratto(g.get("ritratto", ""))
+
 func tex_ritratto(id: String) -> Texture2D:
 	if id == "":
 		return null
@@ -414,13 +442,14 @@ func aree_libere() -> Array:
 	return [Rect2(crono_w, top, vp.x - crono_w - 16.0, vp.y - top - hb - FASCIA_DADI),
 		Rect2(16.0, sotto_tasti, vp.x - 32.0, vp.y - sotto_tasti - maxf(hb + FASCIA_DADI, crono_h))]
 
-## Centro (sullo schermo) del ritratto di un giocatore, per farci volare il dado
+## Angolo in alto a destra (sullo schermo) del ritratto di un giocatore: il dado ci vola sopra senza coprire la faccia
 func centro_ritratto(uid: String) -> Vector2:
 	var c: Dictionary = giro_carte.get(uid, {})
 	if c.is_empty() or not giro_box.visible:
 		return Vector2(-1, -1)
-	var p: Control = c["p"]
-	return p.get_global_rect().get_center()
+	var r: Control = c.get("r", c["p"])
+	var q := r.get_global_rect()
+	return Vector2(q.end.x, q.position.y)
 
 func imposta_disposizione(d: String, m: Motore) -> void:
 	disposizione = d
@@ -486,7 +515,7 @@ func aggiorna_giro(m: Motore) -> void:
 	giro_box.visible = m.fase == "corsa" or m.fase == "pile"
 	var chiave := ""
 	for g in m.giocatori:
-		chiave += g["uid"] + g.get("ritratto", "") + "|"
+		chiave += g["uid"] + g.get("ritratto", "") + ("F" if foto_tex.has(g["uid"]) else "") + "|"
 	if chiave != _giro_chiave:
 		_giro_chiave = chiave
 		for c in giro_flow.get_children():
@@ -515,7 +544,7 @@ func aggiorna_giro(m: Motore) -> void:
 			vv.add_theme_constant_override("separation", 0)
 			p.add_child(vv)
 			var r := TextureRect.new()
-			r.texture = tex_ritratto(g.get("ritratto", ""))
+			r.texture = tex_giocatore(g)
 			r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			r.custom_minimum_size = Vector2(lato, lato)
 			vv.add_child(r)
@@ -702,9 +731,12 @@ func mostra_dadi(facce: Array, _suono: Callable, verso := Vector2(-1, -1), zona 
 	tw.tween_interval(0.9 / velocita)
 	if verso.x >= 0:
 		# il dado vola sul ritratto di chi l'ha tirato e ci resta, piccolo, finché gioca
-		var sc := 0.55
+		var sc := 0.42
+		var dim := Vector2(bw, 150.0) * sc
+		# centro del dado poco dentro l'angolo in alto a destra del ritratto
+		var centro := verso + Vector2(-dim.x * 0.3, dim.y * 0.3)
 		tw.tween_property(dadi_box, "scale", Vector2(sc, sc), 0.45).set_trans(Tween.TRANS_CUBIC)
-		tw.parallel().tween_property(dadi_box, "position", verso - dadi_box.pivot_offset + Vector2(0, 20), 0.45).set_trans(Tween.TRANS_CUBIC)
+		tw.parallel().tween_property(dadi_box, "position", centro - dadi_box.pivot_offset, 0.45).set_trans(Tween.TRANS_CUBIC)
 	else:
 		tw.tween_property(dadi_box, "scale", Vector2(finale, finale), 0.4).set_trans(Tween.TRANS_CUBIC)
 		# corsa al dado: i dadi in palio in alto nella zona, quelli presi scendono sotto
@@ -1134,7 +1166,7 @@ func aggiorna_sala(m: Motore) -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		var t := TextureRect.new()
-		t.texture = tex_ritratto(g.get("ritratto", ""))
+		t.texture = tex_giocatore(g)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.custom_minimum_size = Vector2(46, 46)
 		h.add_child(t)
@@ -1265,7 +1297,7 @@ func mostra_risultati(m: Motore, ris: Array, rivela_fino: int) -> void:
 	tt.add_child(cr)
 	tt.add_child(etichetta("HA VINTO " + Dati.nome(w).to_upper() + "!", f_titolo, 72, ROSSO))
 	v.add_child(tt)
-	var q := "Ogni quota vale " + m.euro(m.quota_euro()) if m.cfg["posta"] > 0 else "Si gioca per la gloria: contano le quote"
+	var q := ("Montepremi " + m.euro(m.montepremi()) + ": ogni quota vale " + m.euro(m.quota_euro())) if m.cfg["posta"] > 0 else "Si gioca per la gloria: contano le quote"
 	var sub := etichetta(q, f_testo, 30, Color("#6b4a2a"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
@@ -1274,7 +1306,7 @@ func mostra_risultati(m: Motore, ris: Array, rivela_fino: int) -> void:
 	g.add_theme_constant_override("h_separation", 34)
 	g.add_theme_constant_override("v_separation", 8)
 	v.add_child(g)
-	for h in ["GIOCATORE", "TALLONCINI DI " + Dati.nome(w).to_upper(), "QUOTE", "VINCITA", "SALDO SERATA"]:
+	for h in ["GIOCATORE", ("PUNTATE SU " if m.libera() else "TALLONCINI DI ") + Dati.nome(w).to_upper(), "QUOTE", "VINCITA", "SALDO SERATA"]:
 		g.add_child(etichetta(h, f_titolo, 28, ROSSO))
 	for i in ris.size():
 		var r: Dictionary = ris[i]
@@ -1283,7 +1315,7 @@ func mostra_risultati(m: Motore, ris: Array, rivela_fino: int) -> void:
 		var hn := HBoxContainer.new()
 		hn.add_theme_constant_override("separation", 8)
 		var tr := TextureRect.new()
-		tr.texture = tex_ritratto(gg.get("ritratto", ""))
+		tr.texture = tex_giocatore(gg)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.custom_minimum_size = Vector2(42, 42)
 		hn.add_child(tr)

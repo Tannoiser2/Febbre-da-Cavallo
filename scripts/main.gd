@@ -110,6 +110,8 @@ func _evento(e: Dictionary) -> void:
 			if nome == "":
 				return
 			var nuovo := m.aggiungi_giocatore(uid, nome, false, str(e.get("ritratto", "")))
+			if m.trova(uid).size():
+				ui.imposta_foto(uid, str(e.get("foto", "")))
 			ui.aggiorna_sala(m)
 			ui.aggiorna_giro(m)
 			if nuovo:

@@ -28,15 +28,52 @@ function euro(x) {
   const c = Math.round(x * 100);
   return c % 100 === 0 ? `${c / 100} euro` : `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} euro`;
 }
-// In alto il titolo; nella riga sotto il cerchio col personaggio e "Nome (Personaggio)" su tutta la riga
+// In alto a sinistra il ritratto (o il selfie) accanto al titolo; sotto il nome, che arriva già dalla TV
+// come "Nome (Personaggio)"
 function testata() {
   const io = S?.giocatori?.find((g) => g.uid === uid);
-  const rit = io?.ritratto || '';
-  const pers = RITRATTI.find((x) => x[0] === rit)?.[1] || '';
+  const rit = io?.ritratto || ritratto || '';
+  const src = foto || (rit ? `img/ritratti/${esc(rit)}.webp` : '');
   const chi = io ? io.nome : nome;
-  const riga = chi ? `<div class="io">${rit ? `<img class="mio-ritratto" src="img/ritratti/${esc(rit)}.webp" alt="">` : ''}
-    <span class="nome">${esc(chi)}${pers ? ` <small>(${esc(pers)})</small>` : ''}</span>${codice ? `<span class="stanza">${esc(codice)}</span>` : ''}</div>` : '';
-  return `<div class="testata"><img class="titolo" src="img/titolo.webp" alt="Febbre da Cavallo">${riga}</div>`;
+  return `<div class="testata"><div class="riga1">${src && (io || foto) ? `<img class="mio-ritratto" src="${src}" alt="">` : ''}
+    <img class="titolo" src="img/titolo.webp" alt="Febbre da Cavallo"></div>
+    ${chi && io ? `<div class="io"><span class="nome">${esc(chi)}</span>${codice ? `<span class="stanza">${esc(codice)}</span>` : ''}</div>` : ''}</div>`;
+}
+
+// ------------------------------------------------------------------ selfie al posto del personaggio
+let foto = localStorage.getItem('fdc_foto') || '';
+function scattaSelfie(fatto) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.setAttribute('capture', 'user');
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      // quadrato centrato, 192 pixel, JPEG leggero (passa da Firebase)
+      const L = 192, c = document.createElement('canvas');
+      c.width = L; c.height = L;
+      const lato = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - lato) / 2, (img.height - lato) / 2, lato, lato, 0, 0, L, L);
+      foto = c.toDataURL('image/jpeg', 0.72);
+      try { localStorage.setItem('fdc_foto', foto); } catch (e) { /* ok */ }
+      URL.revokeObjectURL(img.src);
+      fatto();
+    };
+    img.src = URL.createObjectURL(f);
+  };
+  inp.click();
+}
+function togliSelfie() { foto = ''; try { localStorage.removeItem('fdc_foto'); } catch (e) { /* ok */ } }
+async function mandaFoto() {
+  try { await rete.set(`${RADICE}/${codice}/giocatori/${uid}/foto`, foto || ''); } catch (e) { avviso('Non sono riuscito a mandare la foto'); }
+}
+function tastiSelfie() {
+  return `<div class="selfie">${foto ? `<img src="${foto}" alt="">` : ''}
+    <button class="tasto-tal" id="selfie">${foto ? 'Rifai il selfie' : 'Fai un selfie al posto del personaggio'}</button>
+    ${foto ? '<button class="tasto-tal grigio" id="noselfie">Usa il personaggio</button>' : ''}</div>`;
 }
 
 // ------------------------------------------------------------------ ingresso
@@ -67,7 +104,16 @@ function schermataNome() {
     <p>Il nome comparirà sulla TV.</p>
     <input id="nome" maxlength="14" placeholder="Il tuo nome" value="${esc(nome)}" autocomplete="off">
     <h2>Chi sei nel film?</h2><div class="ritratti" id="ritratti"></div>
+    <div id="zselfie">${tastiSelfie()}</div>
     <button class="verde grande" id="entra">ENTRA</button></div>`;
+  const zs = app.querySelector('#zselfie');
+  const legaSelfie = () => {
+    zs.innerHTML = tastiSelfie();
+    zs.querySelector('#selfie').onclick = () => scattaSelfie(legaSelfie);
+    const no = zs.querySelector('#noselfie');
+    if (no) no.onclick = () => { togliSelfie(); legaSelfie(); };
+  };
+  legaSelfie();
   const i = app.querySelector('#nome');
   const griglia = app.querySelector('#ritratti');
   const disegnaRitratti = () => {
@@ -92,7 +138,7 @@ function schermataNome() {
     localStorage.setItem('fdc_nome', n);
     localStorage.setItem('fdc_ritratto', ritratto);
     try { stacca?.(); } catch (e) { /* ok */ }
-    await rete.set(`${RADICE}/${codice}/giocatori/${uid}`, { nome: n, ritratto, t: Date.now() });
+    await rete.set(`${RADICE}/${codice}/giocatori/${uid}`, { nome: n, ritratto, foto: foto || '', t: Date.now() });
     localStorage.setItem('fdc_stanza_' + codice, '1');
     ascolta();
   };
@@ -117,7 +163,8 @@ function ascolta() {
 }
 
 // ------------------------------------------------------------------ disegno
-function cronista() {
+function cronista(fisso = false) {
+  if (fisso) return `<div class="cronista fisso"><img src="img/avatar/saluta.webp" alt=""><div class="fumetto">${esc(S?.frase || '')}</div></div>`;
   if (!S?.frase) return '';
   return `<div class="cronista"><img src="img/avatar/saluta.webp" alt=""><div class="fumetto">${esc(S.frase)}</div></div>`;
 }
@@ -198,6 +245,8 @@ function mappa(m, tocca = true, cav = null) {
   if (m.arrivo) svg += `<rect x="${PAD}" y="4" width="${LANE * 3}" height="30" fill="#fff" stroke="#ff2d55" stroke-width="4" ${tocca ? `data-k="${chiave(-2)}"` : ''}/><text x="${PAD + LANE * 1.5}" y="28" text-anchor="middle" font-family="Bangers" font-size="26" fill="#b8202a" pointer-events="none">ARRIVO</text>`;
   const off = m.arrivo ? 40 : 0;
   const toks = {};
+  let sopra = '';
+  const curve = [];
   for (const c of m.celle) {
     const x = PAD + c.l * LANE, y = Y(c.b) + off, h = (c.b - c.a) * sc;
     const scelta = c.n != null;
@@ -205,9 +254,26 @@ function mappa(m, tocca = true, cav = null) {
       fill="${scelta ? '#ffe36b' : (c.c ? '#f6d978' : '#ebc248')}" stroke="${scelta ? '#ff2d55' : '#1d7a4a'}" stroke-width="${scelta ? 5 : 1.5}"
       ${scelta && tocca ? `data-k="${chiave(c.k)}"` : ''}/>`;
     if (c.tok != null && c.tok !== false) toks[Math.round((c.a + c.b) * 5)] = { tok: c.tok, y: y + h / 2 };
-    if (c.cav) svg += `<circle cx="${x + LANE / 2}" cy="${y + h / 2}" r="17" fill="${c.cav}" stroke="${c.io ? '#fff' : '#000'}" stroke-width="${c.io ? 5 : 2}" pointer-events="none"/>`;
-    if (scelta) svg += `<text x="${x + LANE / 2}" y="${y + h / 2 + 12}" text-anchor="middle" font-family="Bangers" font-size="34" fill="#b0002a" pointer-events="none">${c.n}</text>`;
+    if (c.c) curve.push([c.a, c.b]);
+    if (c.cav) sopra += `<circle cx="${x + LANE / 2}" cy="${y + h / 2}" r="17" fill="${c.cav}" stroke="${c.io ? '#fff' : '#000'}" stroke-width="${c.io ? 5 : 2}" pointer-events="none"/>`;
+    if (scelta) sopra += `<text x="${x + LANE / 2}" y="${y + h / 2 + 12}" text-anchor="middle" font-family="Bangers" font-size="34" fill="#b0002a" pointer-events="none">${c.n}</text>`;
   }
+  // la curva: un riquadro centrato con la scritta CURVA in verticale lungo tutte le sue caselle
+  curve.sort((p, q) => p[0] - q[0]);
+  const tratti = [];
+  for (const [a, b] of curve) {
+    const u = tratti[tratti.length - 1];
+    if (u && a <= u[1] + 0.01) u[1] = Math.max(u[1], b); else tratti.push([a, b]);
+  }
+  for (const [a, b] of tratti) {
+    const y1 = Y(b) + off, y2 = Y(a) + off, hh = y2 - y1;
+    if (hh < 40) continue;
+    const cx = PAD + LANE * 1.5, cy = (y1 + y2) / 2, bw = 34, bh = hh - 10;
+    const fs = Math.min(30, bh / 4.2);
+    svg += `<rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="#fffdf6" fill-opacity="0.82" stroke="#6b4a2a" stroke-width="2" pointer-events="none"/>
+      <text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="${fs}" letter-spacing="${fs * 0.35}" fill="#6b4a2a" pointer-events="none">CURVA</text>`;
+  }
+  svg += sopra;
   // un token o una carta per colonna, sul prato a destra della pista
   const visti = [];
   for (const t of Object.values(toks)) {
@@ -247,14 +313,19 @@ function domanda() {
   if (d.tipo === 'puntate' && corsaPuntate !== S.corsa) { corsaPuntate = S.corsa; puntateInviate = ''; puntatePer = -1; }
   if (d.tipo === 'puntate' && puntateInviate && inviato !== d.id) setTimeout(() => rispondi(puntateInviate), 0);
   if (inviato === d.id) return `<div class="box"><div class="inviato">Fatto! Guarda la TV...</div></div>`;
+  return `<div class="box domanda"><h2>${esc(d.titolo)}</h2>${d.sotto ? `<p>${esc(d.sotto)}</p>` : ''}${corpoDomanda(d)}</div>`;
+}
+
+// Il contenuto della domanda (pulsanti, scelte, pista) senza il titolo
+function corpoDomanda(d) {
   let corpo = '';
   const op = d.opzioni || [];
   if (d.tipo === 'tira') {
     corpo = `<button class="verde grande" data-k="tira">TIRA IL DADO!</button>`;
   } else if (d.tipo === 'cavallo') {
-    corpo = d.anteprime ? `<p class="piccolo">Scegli il cavallo qui sotto, poi tocca sulla pista la casella dove va.</p>` : `<p class="piccolo">Tocca uno dei cavalli illuminati qui sotto.</p>`;
+    corpo = '';
   } else if (d.tipo === 'casella') {
-    corpo = d.mappa ? `<p class="piccolo">Si va verso l'alto; a sinistra la corsia interna. Tocca la casella.</p>${mappa(d.mappa)}` : `<div class="scelte">${op.map((o) => `<button class="casella" data-k="${esc(o.k)}">
+    corpo = d.mappa ? mappa(d.mappa) : `<div class="scelte">${op.map((o) => `<button class="casella" data-k="${esc(o.k)}">
       <span class="num">${esc(o.t)}</span><small>${esc(o.s || '')}</small></button>`).join('')}</div>`;
   } else if (d.tipo === 'prendi') {
     corpo = `<div class="dadi">${op.map((o) => `<button class="dado ${o.e ? 'doppio' : ''}" data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${o.e ? `+${o.n}<br>-${o.n}` : '+' + esc(o.n)}${o.v ? '<span class="pv"></span>' : ''}</button>`).join('')}</div>
@@ -274,7 +345,7 @@ function domanda() {
   } else {
     corpo = `<div class="scelte ${op.length === 2 ? 'due' : ''}">${op.map((o) => `<button data-k="${esc(o.k)}" ${o.ok ? '' : 'disabled'}>${esc(o.t)}</button>`).join('')}</div>`;
   }
-  return `<div class="box domanda"><h2>${esc(d.titolo)}</h2>${d.sotto ? `<p>${esc(d.sotto)}</p>` : ''}${corpo}</div>`;
+  return corpo;
 }
 
 function risultato() {
@@ -296,6 +367,27 @@ function risultato() {
     <p>Nessun talloncino sul cavallo vincente. Sarà per la prossima!</p>${saldoTxt}</div>`;
 }
 
+// Schermata della corsa a blocchi di altezza fissa (i cavalli non si spostano mai):
+// commentatore, riquadro giallo con cosa succede o cosa fare, cavalli, le tue quote, zona del dado.
+// Quando si sceglie la mossa: niente commentatore, solo il riquadro giallo, la pista e i cavalli.
+function gialla(titolo, sotto = '') {
+  return `<div class="gialla"><div class="g1">${esc(titolo)}</div>${sotto ? `<div class="g2">${esc(sotto)}</div>` : ''}</div>`;
+}
+function schermataCorsa(dd) {
+  const fatto = dd && inviato === dd.id;
+  if (dd && !fatto && dd.tipo === 'cavallo' && dd.anteprime) {
+    return gialla(dd.titolo, 'Scegli il cavallo qui sotto, poi tocca sulla pista la casella dove va.') + cavalli(dd);
+  }
+  let g;
+  if (fatto) g = gialla('Fatto!', 'Guarda la TV...');
+  else if (dd) g = gialla(dd.titolo, dd.sotto || (dd.tipo === 'cavallo' ? 'Tocca uno dei cavalli illuminati.' : (dd.tipo === 'casella' ? "Si va verso l'alto; a sinistra la corsia interna." : '')));
+  else if (S.di_turno === uid) g = gialla('Tocca a te!');
+  else if (S.di_turno) g = gialla('Tocca a ' + (S.nome_turno || ''));
+  else g = gialla(S.fase === 'svela' ? 'Arrivo!' : 'Si corre!');
+  const corpo = dd && !fatto ? corpoDomanda(dd) : '';
+  return `${cronista(true)}${g}${cavalli(dd)}<div class="zona-dado">${corpo}</div>`;
+}
+
 function disegna() {
   if (!S) {
     app.innerHTML = `${testata()}<div class="box"><h2>Collegamento...</h2><p>Aspetto la TV dell'ippodromo.</p></div>`;
@@ -309,7 +401,8 @@ function disegna() {
     h += `<div class="box"><h2>Corsa già partita</h2><p>Questa corsa è già cominciata: potrai entrare alla prossima.</p></div>${cronista()}${cavalli(null)}`;
   } else if (S.fase === 'attesa') {
     h += `<div class="box"><h2>Sei dentro, ${esc(nome)}!</h2><p>Siete in ${S.giocatori.length}. Quando ci sono tutti, si parte dalla TV.</p>
-      <p class="piccolo">Tieni il telefono acceso e il volume alto: quando tocca a te suona e lampeggia (e vibra, sui telefoni Android).</p></div>${cronista()}`;
+      <p class="piccolo">Tieni il telefono acceso e il volume alto: quando tocca a te suona e lampeggia (e vibra, sui telefoni Android).</p>
+      ${tastiSelfie()}</div>${cronista()}`;
   } else {
     const dd = S.domanda && S.domanda.per && S.domanda.per.includes(uid) ? S.domanda : null;
     const d = domanda();
@@ -318,6 +411,10 @@ function disegna() {
     if (cd) {
       h += cd;
     } else {
+      const inCorsa = (S.fase === 'corsa' || S.fase === 'svela') && !ris;
+      if (inCorsa) {
+        h += schermataCorsa(dd);
+      } else {
       if (S.di_turno && S.di_turno !== uid && !d) h += `<div class="tocca">Tocca a ${esc(S.nome_turno)}</div>`;
       if (S.di_turno === uid && !d) h += `<div class="tocca">Tocca a te!</div>`;
       h += ris;
@@ -329,6 +426,7 @@ function disegna() {
       if (conCavalli) h += cavalli(dd);
       if (tira) h += d;
       if (ris) h += talloncini(S.vincitore);
+      }
     }
     if (dd && S.domanda.id !== ultimaDomanda) {
       ultimaDomanda = S.domanda.id;
@@ -351,11 +449,19 @@ function disegna() {
     b.onclick = () => { guarda(Number(b.getAttribute('data-a'))); suona('click'); disegna(); };
   });
   // i titoli stanno su una riga: se non ci stanno si rimpiccioliscono
-  app.querySelectorAll('.domanda h2, .tocca').forEach((el) => {
+  app.querySelectorAll('.cronista.fisso .fumetto, .gialla .g2').forEach((el) => {
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollHeight > el.clientHeight + 1 && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  });
+  app.querySelectorAll('.domanda h2, .tocca, .gialla .g1').forEach((el) => {
     el.style.whiteSpace = 'nowrap';
     let fs = parseFloat(getComputedStyle(el).fontSize);
     while (el.scrollWidth > el.clientWidth + 1 && fs > 15) { fs -= 1; el.style.fontSize = fs + 'px'; }
   });
+  const bs = app.querySelector('#selfie');
+  if (bs) bs.onclick = () => scattaSelfie(() => { mandaFoto(); disegna(); });
+  const bn = app.querySelector('#noselfie');
+  if (bn) bn.onclick = () => { togliSelfie(); mandaFoto(); disegna(); };
   const m = app.querySelector('#mostra');
   if (m) m.onclick = () => { mostraTal = !mostraTal; disegna(); };
 }

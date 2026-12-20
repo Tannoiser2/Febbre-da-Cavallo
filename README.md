@@ -108,7 +108,12 @@ numero di quote puntate sul cavallo vincente, e ognuno prende in proporzione all
 
 ## Il telefono
 
-- In alto il titolo; nella riga sotto il cerchio col personaggio e "Nome (Personaggio)"; poi il fumetto del cronista.
+- In alto a sinistra il ritratto (o il selfie) accanto al titolo, sotto "Nome (Personaggio)".
+- Entrando (e nella sala d'attesa) si può **fare un selfie** che sostituisce il ritratto del personaggio, sul
+  telefono e sulla TV; "Usa il personaggio" torna all'immagine del film.
+- Durante la corsa la schermata è a blocchi fissi (i cavalli non si spostano mai): commentatore, riquadro giallo
+  con cosa succede o cosa fare, cavalli, le tue quote, spazio per il dado. Quando si sceglie la mossa restano solo
+  il riquadro giallo, la pista e i cavalli. Sulla pista del telefono le caselle in curva hanno la scritta CURVA.
 - Gli otto cavalli sono sempre visibili (grigi quelli Disattivi); il pulsante **I tuoi talloncini** mostra (e
   nasconde) sui cavalli il cerchio rosso con le tue quote, senza aprire riquadri.
 - Sotto i cavalli il pulsante **Tira il dado**. Per muovere si tocca un cavallo: compare il pezzo di pista in
@@ -123,7 +128,7 @@ numero di quote puntate sul cavallo vincente, e ognuno prende in proporzione all
 
 In alto a sinistra: **Schermo intero**, **Voce sì/no**, **Musica sì/no** (la sigla del film in loop, che si abbassa
 quando parla il cronista), **Effetti sì/no** (galoppo, nitriti, folla che esulta quando un cavallo passa in testa
-e all'arrivo, tonfo del cavallo azzoppato; sono suoni sintetizzati da `tools/sintesi_effetti.py`), **Ritratti: a destra / in basso** (cambia al volo la disposizione dello schermo), **Decidi tu** (se qualcuno si è addormentato: la TV
+o fa tre o più caselle e all'arrivo, qualche nitrito ogni tanto, tonfo del cavallo azzoppato; sono suoni sintetizzati da `tools/sintesi_effetti.py`), **Ritratti: a destra / in basso** (cambia al volo la disposizione dello schermo), **Decidi tu** (se qualcuno si è addormentato: la TV
 sceglie al suo posto; lo fa comunque da sola dopo 90 secondi, 25 nella corsa al dado). Se la TV si ricarica,
 nella sala d'attesa compare **Riprendi la corsa interrotta** accanto a **Nuova corsa!**: si riparte dall'ultimo
 turno con la stanza e i telefoni di prima, oppure si ricomincia da capo. Ogni volta che si apre la TV la stanza ha

@@ -32,6 +32,11 @@ const tel = [];
 for (const n of ['Stefano']) {
   const p = await ctx.newPage();
   await p.goto('http://localhost:8767/telefono.html?s=PROV&rete=locale');
+  // un finto selfie (cerchi colorati) già scattato
+  await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = '#3a6ea5'; x.fillRect(0, 0, 192, 192); x.fillStyle = '#f2c9a0'; x.beginPath(); x.arc(96, 90, 55, 0, 7); x.fill();
+    localStorage.setItem('fdc_foto', c.toDataURL('image/jpeg', 0.7)); });
+  await p.reload();
   await p.waitForSelector('#nome', { timeout: 20000 });
   await p.fill('#nome', n);
   await p.click('#entra');
@@ -60,6 +65,13 @@ const scena = async (S, nome, prima) => {
   await tel[0].screenshot({ path: `${out}/${nome}.png` });
 };
 await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: 'Che corsa!', domanda: {} }, '1_corsa');
+const y1 = await tel[0].evaluate(() => document.querySelector('.cavalli.fissi').getBoundingClientRect().top);
+await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: "Signore e signori, che spettacolo! Dartagnan scatta all'esterno, King risponde, e la folla impazzisce sulle tribune dell'ippodromo di Tor di Valle!", domanda: {} }, '1b_frase_lunga');
+const y2 = await tel[0].evaluate(() => document.querySelector('.cavalli.fissi').getBoundingClientRect().top);
+console.log('cavalli fermi:', y1, y2, y1 === y2 ? 'OK' : 'SI SPOSTANO');
+await scena({ fase: 'corsa', di_turno: 'io', frase: 'Tocca a te, coraggio!', domanda: { id: 4, per: 'io', tipo: 'tira', titolo: 'Tira il dado!', opzioni: [] } }, '1c_tira');
+const y3 = await tel[0].evaluate(() => document.querySelector('.cavalli.fissi').getBoundingClientRect().top);
+console.log('cavalli fermi col dado:', y3, y3 === y1 ? 'OK' : 'SI SPOSTANO');
 await scena({ fase: 'corsa', di_turno: 'x', nome_turno: 'Nonna Lina', frase: 'Che corsa!', domanda: {} }, '2_quote', (p) => p.click('#mostra'));
 const op = ['King', 'Soldatino', 'Dartagnan', 'Apocalisse', 'Can Can', 'Piripicchio', "'O Sole Mio", 'Uragano'].map((t, k) => ({ k, t, c: ['#d62828', '#f2c200', '#1f5fd6', '#2a9d3f', '#8e44ad', '#f77f00', '#ff5fa2', '#2b2b2b'][k], ok: true }));
 await scena({ fase: 'pile', cfg: { libera: true }, domanda: { id: 5, per: 'io', tipo: 'puntate', titolo: 'Distribuisci le tue 10 quote', sotto: 'Costa 10 euro.', opzioni: op, quote: 10 } }, '3_puntate',
@@ -73,7 +85,7 @@ const ks = Object.values(az || {}).map((x) => x.k);
 console.log('risposte puntate:', ks, ks.every((k) => k.length <= 12) ? 'OK' : 'TROPPO LUNGHE');
 await tel[0].screenshot({ path: `${out}/3b_inviato.png` });
 const celle = [];
-for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: false, tok: (l === 0 && r % 4 === 2) ? r % 30 : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
+for (let r = 0; r < 12; r++) for (let l = 0; l < 3; l++) celle.push({ l, a: r, b: r + 1, k: r * 3 + l, c: r >= 9 || r <= 1, tok: (l === 0 && r % 4 === 2) ? r % 30 : null, n: (r >= 7 && r <= 9 && l !== 1) ? r - 4 : null, cav: (r === 4 && l === 1) ? '#1f5fd6' : (r === 8 && l === 1 ? '#d62828' : null), io: r === 4 && l === 1 });
 const ant = { lo: 0, hi: 12, celle, arrivo: false };
 await scena({ fase: 'corsa', di_turno: 'io', domanda: { id: 6, per: 'io', tipo: 'cavallo', titolo: 'Quale cavallo muovi di 4?', opzioni: [0,1,2,3,4,5,6,7].map((k) => ({ k: String(k), ok: [0, 2, 5].includes(k) })), anteprime: { 0: ant, 2: ant, 5: ant } } }, '4_muovi');
 console.log('ok');

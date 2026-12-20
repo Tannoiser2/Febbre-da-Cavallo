@@ -133,11 +133,14 @@ func muovi(cid: int, perc: Array, da: int) -> void:
 	rete.suono("galoppo_via")
 	await ip.anima_mossa(cid, perc, da, main.veloce)
 	rete.suono("galoppo_stop")
-	# la folla esulta quando un cavallo passa in testa
-	if _primo() == cid and primo_prima != cid:
+	# la folla esulta quando un cavallo passa in testa o fa tre o più caselle; ogni tanto un nitrito
+	var caselle := perc.size() - 1 if perc.size() and perc[0] == da else perc.size()
+	if (_primo() == cid and primo_prima != cid) or caselle >= 3:
 		rete.suono("folla")
-		if randf() < 0.4:
+		if randf() < 0.35:
 			rete.suono("nitrito")
+	elif randf() < 0.18:
+		rete.suono("nitrito")
 	ui.aggiorna_classifica(m)
 
 func token_rivela(tipo: String, cella: int, esistente: bool) -> void:
