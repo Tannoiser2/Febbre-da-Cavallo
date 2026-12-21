@@ -675,7 +675,10 @@ func _controlla_ripristino() -> void:
 
 ## Nuovo turno dei cavalli (tutti Disattivi, oppure il "?"): tutti tornano Attivi, tranne
 ## l'azzoppato, che rientra in pista ma Disattivato.
+var turno_cavalli := 0     # quante volte si sono riattivati tutti i cavalli (serve al replay)
+
 func nuovo_turno_cavalli() -> void:
+	turno_cavalli += 1
 	var zoppi := []
 	for c in cavalli:
 		if c["zoppo"]:

@@ -134,7 +134,7 @@ func _primo() -> int:
 
 func muovi(cid: int, perc: Array, da: int) -> void:
 	var primo_prima := _primo()
-	registro.append({"t": "m", "cid": cid, "perc": perc.duplicate(), "da": da})
+	registro.append({"t": "m", "cid": cid, "perc": perc.duplicate(), "da": da, "g": m.turno_cavalli})
 	rete.suono("galoppo_via")
 	await ip.anima_mossa(cid, perc, da, main.veloce)
 	rete.suono("galoppo_stop")
@@ -166,7 +166,7 @@ func token_sposta(da: int, a: int, tipo: String) -> void:
 	await ip.anima_token_sposta(da, a, tipo)
 
 func zoppo(cid: int, fuori: bool) -> void:
-	registro.append({"t": "z", "cid": cid, "fuori": fuori, "cella": m.cavalli[cid]["cella_zoppo"], "torna": m.cavalli[cid]["cella"]})
+	registro.append({"t": "z", "cid": cid, "fuori": fuori, "cella": m.cavalli[cid]["cella_zoppo"], "torna": m.cavalli[cid]["cella"], "g": m.turno_cavalli})
 	if fuori:
 		rete.suono("azzoppato")
 	await ip.anima_zoppo(cid, m.cavalli[cid]["cella_zoppo"], fuori)
@@ -192,7 +192,7 @@ func replay() -> void:
 	ui.mostra_banner("")
 	ui.mostra_replay(true)
 	commenta("Rivediamo la corsa!", "indica")
-	await ip.replay(registro, 2.2 * main.veloce)
+	await ip.replay(registro, main.veloce)
 	ui.mostra_replay(false)
 	ip.sincronizza(m)
 	ip.vista_generale()

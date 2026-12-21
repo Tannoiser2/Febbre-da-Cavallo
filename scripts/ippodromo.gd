@@ -611,8 +611,8 @@ func _metti_zoppo(h: Cavallo3D, cella: int) -> void:
 	h.modello.rotation = Vector3.ZERO
 
 # ------------------------------------------------------------------ animazioni
-func _punti_percorso(cid: int, perc: Array, da: int) -> Array:
-	var pts := [cavalli[cid].position]
+func _punti_percorso(cid: int, perc: Array, da: int, inizio = null) -> Array:
+	var pts := [cavalli[cid].position if inizio == null else inizio]
 	var prec := da
 	for c in perc:
 		if c == da:
@@ -995,7 +995,13 @@ func durata_mossa(cid: int, perc: Array, da: int, velocita: float) -> float:
 		L += (pts[i] as Vector3).distance_to(pts[i - 1])
 	return L / (VEL * velocita)
 
-func replay(eventi: Array, velocita := 1.6) -> void:
+## Il replay va per turni dei cavalli (da quando sono tutti attivi a quando si riattivano): in ogni turno tutti
+## i cavalli corrono insieme, nello stesso tempo, ognuno con la strada fatta in quel turno; chi si è mosso due volte
+## (perché riattivato) o di più caselle va più veloce di chi ha fatto una casella sola.
+const SECONDI_TURNO_MIN := 3.2
+const SECONDI_TURNO_MAX := 7.5
+
+func replay(eventi: Array, ritmo := 1.0) -> void:
 	in_replay = true
 	replay_stop = false
 	_segui = null
@@ -1009,38 +1015,108 @@ func replay(eventi: Array, velocita := 1.6) -> void:
 		t.visible = false
 	if _bande:
 		_bande.visible = false
-	await get_tree().create_timer(0.8).timeout
+	var gruppi := []
 	for e in eventi:
+		if gruppi.is_empty() or gruppi[-1]["g"] != e.get("g", 0):
+			gruppi.append({"g": e.get("g", 0), "ev": []})
+		gruppi[-1]["ev"].append(e)
+	await get_tree().create_timer(1.0).timeout
+	for gr in gruppi:
 		if replay_stop:
 			break
-		var cid: int = e["cid"]
-		# lo stesso cavallo non parte finché non ha finito la mossa di prima
-		while _in_moto.get(cid, false) and not replay_stop:
+		# chi torna dall'infortunio riparte dalla sua casella
+		for e in gr["ev"]:
+			if e["t"] == "z" and not e["fuori"]:
+				cavalli[e["cid"]].imposta(true, false)
+				cavalli[e["cid"]].modello.rotation = Vector3.ZERO
+				if int(e.get("torna", -99)) >= 0:
+					cavalli[e["cid"]].position = pos_cavallo(e["cid"], e["torna"])
+		# tutta la strada di ogni cavallo nel turno, una mossa dopo l'altra
+		var tratti := {}
+		var fine := {}
+		var ultima := {}
+		for e in gr["ev"]:
+			if e["t"] != "m":
+				continue
+			var cid: int = e["cid"]
+			var perc: Array = e["perc"]
+			var pts := _punti_percorso(cid, perc, e["da"], fine.get(cid, null))
+			var avanti := true
+			if perc.size() >= 2 and perc[-1] != Pista.TRAGUARDO and perc[0] != Pista.PARTENZA:
+				avanti = pista.progresso(perc[-1]) >= pista.progresso(perc[0]) or perc[0] < 0
+			if perc.size() >= 2 and perc[-1] == Pista.PARTENZA:
+				avanti = false
+			if not tratti.has(cid):
+				tratti[cid] = []
+			for i in range(1, pts.size()):
+				if (pts[i] as Vector3).distance_to(pts[i - 1]) > 0.01:
+					tratti[cid].append([pts[i - 1], pts[i], avanti])
+			fine[cid] = pts[-1]
+			ultima[cid] = perc[-1] if perc.size() else -99
+		var lmax := 0.0
+		for cid in tratti:
+			lmax = maxf(lmax, _lunghezza(tratti[cid]))
+		var durata := clampf(lmax / (VEL * 0.55), SECONDI_TURNO_MIN, SECONDI_TURNO_MAX) / maxf(0.3, ritmo)
+		for cid in tratti:
+			_corri_tratti(cid, tratti[cid], durata, ultima[cid])
+		var t0 := Time.get_ticks_msec()
+		while _in_moto.size() and not replay_stop:
 			await get_tree().process_frame
-		var h: Cavallo3D = cavalli[cid]
-		match e["t"]:
-			"m":
-				var dur := durata_mossa(cid, e["perc"], e["da"], velocita)
-				anima_mossa(cid, e["perc"], e["da"], velocita, false)
-				await get_tree().create_timer(clampf(dur * 0.35, 0.2, 0.9)).timeout
-			"z":
-				if e["fuori"]:
-					h.imposta(true, true)
-					_metti_zoppo(h, e["cella"])
-				else:
-					h.imposta(true, false)
-					if e.get("torna", -99) >= 0:
-						h.position = pos_cavallo(cid, e["torna"])
-				await get_tree().create_timer(0.3).timeout
+			if Time.get_ticks_msec() - t0 > (durata + 5.0) * 1000.0:
+				break
+		# chi si è azzoppato in questo turno si ribalta a fine corsa del turno
+		for e in gr["ev"]:
+			if e["t"] == "z" and e["fuori"]:
+				cavalli[e["cid"]].imposta(true, true)
+				_metti_zoppo(cavalli[e["cid"]], e["cella"])
+		await get_tree().create_timer(0.35 / maxf(0.3, ritmo)).timeout
 	while _in_moto.size() and not replay_stop:
 		await get_tree().process_frame
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.8).timeout
 	for t in token_nodi.values():
 		t.visible = true
 	if _bande:
 		_bande.visible = true
 	imposta_pov(-1)
 	in_replay = false
+
+func _lunghezza(tr: Array) -> float:
+	var L := 0.0
+	for s in tr:
+		L += (s[0] as Vector3).distance_to(s[1])
+	return L
+
+## Fa percorrere a un cavallo i suoi tratti in un tempo dato (velocità costante lungo tutta la strada)
+func _corri_tratti(cid: int, tr: Array, durata: float, ultima: int) -> void:
+	var h: Cavallo3D = cavalli[cid]
+	_in_moto[cid] = true
+	h.modello.rotation = Vector3.ZERO
+	h.galoppa(true)
+	var vel := _lunghezza(tr) / maxf(0.1, durata)
+	for s in tr:
+		var a: Vector3 = s[0]
+		var b: Vector3 = s[1]
+		var L := a.distance_to(b)
+		var dir := (b - a).normalized()
+		if not s[2]:
+			dir = -dir
+		var base_obj := Basis.looking_at(dir, Vector3.UP)
+		var t := 0.0
+		while t < L:
+			if replay_stop:
+				break
+			var dt := get_process_delta_time()
+			t += dt * vel
+			h.position = a.lerp(b, minf(t / L, 1.0))
+			h.basis = h.basis.slerp(base_obj, minf(1.0, dt * 9.0)).orthonormalized()
+			await get_tree().process_frame
+	h.galoppa(false)
+	if ultima >= 0:
+		var fin := _base_dir(dir_cella(ultima))
+		for k in 10:
+			h.basis = h.basis.slerp(fin, 0.3).orthonormalized()
+			await get_tree().process_frame
+	_in_moto.erase(cid)
 
 var _fov_base := 0.0
 func imposta_pov(cid: int) -> void:

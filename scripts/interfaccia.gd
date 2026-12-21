@@ -402,28 +402,31 @@ func _crea_qr_mini() -> void:
 	st.content_margin_top = 6
 	st.content_margin_bottom = 6
 	qr_box.add_theme_stylebox_override("panel", st)
-	qr_box.anchor_left = 1.0
-	qr_box.anchor_right = 1.0
-	qr_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	qr_box.offset_right = -370
-	qr_box.offset_top = 16
+	# a sinistra, accanto alla colonna dei tasti (la posizione esatta la fissa _posa_qr)
+	qr_box.position = Vector2(220, 136)
 	qr_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	qr_box.visible = false
 	add_child(qr_box)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	var h := VBoxContainer.new()
+	h.add_theme_constant_override("separation", 2)
 	qr_box.add_child(h)
 	qr_mini = TextureRect.new()
-	qr_mini.custom_minimum_size = Vector2(150, 150)
+	qr_mini.custom_minimum_size = Vector2(132, 132)
 	qr_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	qr_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	h.add_child(qr_mini)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(v)
-	v.add_child(etichetta("PER RIENTRARE", f_titolo, 22, ROSSO))
-	qr_codice = etichetta("", f_titolo, 46, SCURO)
-	v.add_child(qr_codice)
+	var pr := etichetta("PER RIENTRARE", f_titolo, 20, ROSSO)
+	pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.add_child(pr)
+	qr_codice = etichetta("", f_titolo, 38, SCURO)
+	qr_codice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.add_child(qr_codice)
+	comandi.resized.connect(_posa_qr)
+	_posa_qr()
+
+func _posa_qr() -> void:
+	if qr_box and comandi:
+		qr_box.position = Vector2(comandi.position.x + comandi.size.x + 14.0, comandi.position.y)
 
 ## Le parti dello schermo dove la pista può stare senza finire sotto l'interfaccia (due possibilità:
 ## la pista accanto al cronista, oppure sopra di lui); la TV usa quella che la fa più grande
@@ -554,11 +557,13 @@ func aggiorna_giro(m: Motore) -> void:
 			n.clip_text = true
 			vv.add_child(n)
 			var timbro := etichetta("GIOCATO", f_titolo, int(lato / 3.6), Color("#c8202b"), 6, Color.WHITE)
+			# il pannello allarga il timbro su tutto il ritratto: centrato e ruotato attorno al suo centro
+			timbro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			timbro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			timbro.rotation = -0.35
-			timbro.position = Vector2(lato * 0.08, lato * 0.42)
 			timbro.visible = false
+			timbro.resized.connect(func(): timbro.pivot_offset = timbro.size / 2.0)
 			p.add_child(timbro)
-			timbro.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			giro_flow.add_child(p)
 			giro_carte[g["uid"]] = {"p": p, "r": r, "timbro": timbro}
 		call_deferred("_fissa_giro")
