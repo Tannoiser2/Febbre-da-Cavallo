@@ -57,6 +57,7 @@ func _ready() -> void:
 	ui.aggiorna_mazzo(m)
 	m.pista = m.nuova_pista()
 	ip.costruisci(m.pista)
+	ui.anteprima_pista(m.pista)
 	ui.mostra_opzioni_versione(m.cfg["versione"])
 	musica_attiva = rete.carica("fdc_musica") != "no"
 	ui.bt_musica.text = "Musica: " + ("sì" if musica_attiva else "no")
@@ -205,8 +206,15 @@ func _comando(nome: String, valore) -> void:
 					m.cfg["rettilinei"] = int(v)
 					m.pista = m.nuova_pista()
 					ip.costruisci(m.pista)
+					ui.anteprima_pista(m.pista)
 				"posta":
 					m.cfg["posta"] = float(v)
+					ui.imposta_opzione("posta", float(v))
+				"corsia_extra":
+					m.cfg["corsia_extra"] = bool(v)
+					m.pista = m.nuova_pista()
+					ip.costruisci(m.pista)
+					ui.anteprima_pista(m.pista)
 				"token":
 					m.cfg["token_sempre"] = bool(v)
 				"corsa_dado":
@@ -225,6 +233,7 @@ func _comando(nome: String, valore) -> void:
 					m.cfg["siepi"] = str(v)
 					m.pista = m.nuova_pista()
 					ip.costruisci(m.pista)
+					ui.anteprima_pista(m.pista)
 				"sorpasso":
 					m.cfg["sorpasso"] = str(v)
 				"versione":
@@ -232,6 +241,7 @@ func _comando(nome: String, valore) -> void:
 					ui.imposta_opzione("versione", str(v))
 					m.pista = m.nuova_pista()
 					ip.costruisci(m.pista)
+					ui.anteprima_pista(m.pista)
 					if str(v) == "carte" and m.cfg["posta"] == 15.0:
 						m.cfg["posta"] = 10.0
 					elif str(v) == "token" and m.cfg["posta"] == 10.0:
@@ -275,6 +285,10 @@ func _comando(nome: String, valore) -> void:
 			ui.evidenzia_replay(int(valore))
 		"replay_stop":
 			ip.replay_stop = true
+		"altra_pista":
+			m.pista = m.nuova_pista()
+			ip.costruisci(m.pista)
+			ui.anteprima_pista(m.pista)
 		"altra":
 			_scelta_fine = "altra"
 		"sala":
@@ -323,6 +337,7 @@ func _riprendi() -> void:
 		imposta_velocita(float(m.cfg["velocita"]))
 		ui.imposta_opzione("velocita", float(m.cfg["velocita"]))
 	ip.costruisci(m.pista)
+	ui.anteprima_pista(m.pista)
 	ui.mostra_sala(false)
 	invia_tutti_i_segreti()
 	await vista.dici("Si riprende la corsa da dove eravamo rimasti!", "occhiolino")

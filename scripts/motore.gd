@@ -20,7 +20,8 @@ var cfg := {
 	"token_sempre": false,  # (non più nel menu) true: i token sulla pista scattano anche senza pallino verde
 	"corsa_dado": true,     # a volte più dadi e corsa a prenderli
 	"quiz": false,
-	"siepi": "poche",       # strettoie sui rettilinei: nessuna, poche, normali, molte
+	"siepi": "poche",
+	"corsia_extra": false,  # una corsia interna in più (nelle curve una casella sola)       # strettoie sui rettilinei: nessuna, poche, normali, molte
 	"sorpasso": "primo",    # "Cavallo davanti": supera solo il primo cavallo davanti, oppure tutta la fila sulla sua corsia          # al posto della corsa al dado una domanda sul film: chi risponde giusto per primo sceglie un effetto
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
@@ -123,6 +124,7 @@ func togli_giocatore(uid: String) -> void:
 ## Con i token l'ovale classico; con le carte una pista composta con i pezzi (rettilinei, strettoie e curve
 ## da 45, 90 e 180 gradi), diversa a ogni corsa
 func nuova_pista() -> Pista:
+	Pista.imposta_corsie(4 if cfg.get("corsia_extra", false) else 3)
 	if carte():
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
@@ -818,7 +820,7 @@ func mappa_caselle(scelte: Array, rispetto: int, cid: int, traguardo := false) -
 		if token.has(cc["id"]):
 			e["tok"] = token[cc["id"]]
 		celle_m.append(e)
-	return {"lo": snappedf(lo, 0.01), "hi": snappedf(hi, 0.01), "celle": celle_m, "arrivo": traguardo,
+	return {"lo": snappedf(lo, 0.01), "hi": snappedf(hi, 0.01), "celle": celle_m, "arrivo": traguardo, "nl": Pista.CORSIE,
 		"col": Dati.CAVALLI[cid]["colore"] if cid >= 0 else ""}
 
 # ------------------------------------------------------------------ token
@@ -1485,6 +1487,7 @@ func salva() -> Dictionary:
 func carica(s: Dictionary) -> void:
 	cfg.merge(s["cfg"], true)
 	quiz_usati = s.get("quiz_usati", [])
+	Pista.imposta_corsie(4 if cfg.get("corsia_extra", false) else 3)
 	if s.has("pezzi") and carte():
 		pista = Pista.new(0, 3, s["pezzi"])
 	else:

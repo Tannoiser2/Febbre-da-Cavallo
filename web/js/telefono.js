@@ -239,7 +239,9 @@ function mappa(m, tocca = true, cav = null) {
   if (!m) return '';
   // in orizzontale la pista gira: si corre da sinistra a destra, corsia interna in alto
   const oriz = orizzontale();
-  const LANE = 76, PAD = 10, SIDE = oriz ? 130 : 200, W = PAD * 2 + LANE * 3 + SIDE;
+  // corsie: 3, oppure 4 con la corsia interna in più (più strette, così la pista occupa lo stesso spazio)
+  const NL = m.nl || 3;
+  const LANE = Math.round(228 / NL), PAD = 10, SIDE = oriz ? 130 : 200, W = PAD * 2 + LANE * NL + SIDE;
   // testi e immagini in orizzontale vanno raddrizzati (il disegno è ruotato di 90 gradi)
   const dritto = (cx, cy) => (oriz ? ` transform="rotate(-90 ${cx} ${cy})"` : '');
   const span = Math.max(1, m.hi - m.lo);
@@ -250,8 +252,8 @@ function mappa(m, tocca = true, cav = null) {
   let svg = `<svg class="mappa ${oriz ? 'oriz' : ''}" viewBox="0 0 ${oriz ? HT : W} ${oriz ? W : HT}" xmlns="http://www.w3.org/2000/svg">
     ${oriz ? `<g transform="translate(${HT},0) rotate(90)">` : '<g>'}
     <rect x="0" y="0" width="${W}" height="${H + (m.arrivo ? 40 : 0)}" rx="12" fill="#2f8f3f"/>
-    <rect x="${PAD - 5}" y="0" width="${LANE * 3 + 10}" height="${H + (m.arrivo ? 40 : 0)}" fill="#1d7a4a"/>`;
-  if (m.arrivo) svg += `<rect x="${PAD}" y="4" width="${LANE * 3}" height="30" fill="#fff" stroke="#ff2d55" stroke-width="4" ${tocca ? `data-k="${chiave(-2)}"` : ''}/><text x="${PAD + LANE * 1.5}" y="28" text-anchor="middle" font-family="Bangers" font-size="26" fill="#b8202a" pointer-events="none">ARRIVO</text>`;
+    <rect x="${PAD - 5}" y="0" width="${LANE * NL + 10}" height="${H + (m.arrivo ? 40 : 0)}" fill="#1d7a4a"/>`;
+  if (m.arrivo) svg += `<rect x="${PAD}" y="4" width="${LANE * NL}" height="30" fill="#fff" stroke="#ff2d55" stroke-width="4" ${tocca ? `data-k="${chiave(-2)}"` : ''}/><text x="${PAD + LANE * NL / 2}" y="28" text-anchor="middle" font-family="Bangers" font-size="26" fill="#b8202a" pointer-events="none">ARRIVO</text>`;
   const off = m.arrivo ? 40 : 0;
   const toks = {};
   let sopra = '';
@@ -273,8 +275,8 @@ function mappa(m, tocca = true, cav = null) {
   for (const t of Object.values(toks)) {
     if (visti.some((v) => Math.abs(v - t.y) < (oriz ? 160 : 70))) continue;
     visti.push(t.y);
-    const xs = PAD * 2 + LANE * 3 + 4;
-    const cx = PAD * 2 + LANE * 3 + SIDE / 2;
+    const xs = PAD * 2 + LANE * NL + 4;
+    const cx = PAD * 2 + LANE * NL + SIDE / 2;
     if (typeof t.tok === 'number') {
       // della carta si vede la parte di sotto, come sulla pista
       const wi = oriz ? 154 : SIDE - 8, hi = wi * 0.48;
@@ -295,7 +297,7 @@ function mappa(m, tocca = true, cav = null) {
     const y1 = Y(b) + off, y2 = Y(a) + off, hh = y2 - y1;
     if (hh < 40) continue;
     // fuori dalla pista, nella colonna delle carte (in curva le carte non ci sono)
-    const cx = PAD * 2 + LANE * 3 + SIDE / 2, cy = (y1 + y2) / 2, bw = 40, bh = hh - 10;
+    const cx = PAD * 2 + LANE * NL + SIDE / 2, cy = (y1 + y2) / 2, bw = 40, bh = hh - 10;
     const fs = Math.min(30, bh / 4.2);
     svg += `<rect x="${cx - bw / 2}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="#fffdf6" stroke="#6b4a2a" stroke-width="2" pointer-events="none"/>
       <text x="${cx}" y="${cy}" transform="rotate(-90 ${cx} ${cy})" text-anchor="middle" dominant-baseline="central" font-family="Bangers" font-size="${fs}" letter-spacing="${fs * 0.35}" fill="#6b4a2a" pointer-events="none">CURVA</text>`;

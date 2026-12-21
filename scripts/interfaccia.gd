@@ -855,115 +855,206 @@ func zitto() -> void:
 	fumetto.visible = false
 
 # ------------------------------------------------------------------ sala d'attesa
+## Pagina iniziale a tutto schermo: a sinistra il QR e i giocatori, al centro e a destra le regole della casa
+## divise in due colonne, l'anteprima della pista e i pulsanti per partire.
+var anteprima: AnteprimaPista
+var posta_campo: LineEdit
+
+func _colonna(titolo: String, larghezza: float, sotto_titolo := false) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", stile(CREMA, ROSSO, 24, 6))
+	p.custom_minimum_size = Vector2(larghezza, 0)
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	p.add_child(v)
+	if titolo != "":
+		var t := etichetta(titolo, f_titolo, 38, ROSSO)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+	if sotto_titolo:
+		# la prima colonna comincia sotto il titolo del gioco, che sta in alto a sinistra
+		var mc := MarginContainer.new()
+		mc.add_theme_constant_override("margin_top", 112)
+		mc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		mc.add_child(p)
+		_sala_righe.add_child(mc)
+	else:
+		_sala_righe.add_child(p)
+	return v
+
+var _sala_righe: HBoxContainer
+
 func _crea_sala() -> void:
 	sala = ColorRect.new()
-	(sala as ColorRect).color = Color(0.05, 0.12, 0.06, 0.55)
+	(sala as ColorRect).color = Color("#14361f")
 	sala.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(sala)
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", stile(CREMA, ROSSO, 30, 8))
-	p.set_anchors_preset(Control.PRESET_CENTER)
-	p.anchor_left = 0.5
-	p.anchor_right = 0.5
-	p.anchor_top = 0.5
-	p.anchor_bottom = 0.5
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	p.grow_vertical = Control.GROW_DIRECTION_BOTH
-	p.offset_left = 130
-	p.offset_right = 130
-	p.offset_top = 60
-	p.offset_bottom = 60
-	p.name = "Pannello"
-	sala.add_child(p)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 40)
-	p.add_child(h)
-	var sx := VBoxContainer.new()
-	sx.alignment = BoxContainer.ALIGNMENT_CENTER
-	sx.add_theme_constant_override("separation", 8)
-	h.add_child(sx)
-	var t := etichetta("INQUADRA E GIOCA!", f_titolo, 50, ROSSO)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sx.add_child(t)
+	# il titolo e i tasti in alto a sinistra restano sopra la pagina
+	move_child(sala, 0)
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.add_theme_constant_override("margin_left", 236)
+	m.add_theme_constant_override("margin_right", 24)
+	m.add_theme_constant_override("margin_top", 24)
+	m.add_theme_constant_override("margin_bottom", 24)
+	sala.add_child(m)
+	_sala_righe = HBoxContainer.new()
+	_sala_righe.add_theme_constant_override("separation", 18)
+	m.add_child(_sala_righe)
+	# ---- colonna 1: QR e giocatori
+	var a := _colonna("INQUADRA E GIOCA!", 440, true)
+	a.add_theme_constant_override("separation", 8)
 	sala_qr = TextureRect.new()
-	sala_qr.custom_minimum_size = Vector2(400, 400)
+	sala_qr.custom_minimum_size = Vector2(250, 250)
 	sala_qr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sala_qr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sala_qr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sx.add_child(sala_qr)
-	sala_codice = etichetta("----", f_titolo, 96, SCURO)
+	a.add_child(sala_qr)
+	sala_codice = etichetta("----", f_titolo, 70, SCURO)
 	sala_codice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sx.add_child(sala_codice)
-	sala_url = etichetta("", f_medio, 24, Color("#6b4a2a"))
+	a.add_child(sala_codice)
+	sala_url = etichetta("", f_medio, 22, Color("#6b4a2a"))
 	sala_url.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sala_url.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	sala_url.custom_minimum_size = Vector2(420, 0)
-	sx.add_child(sala_url)
-	var dx := VBoxContainer.new()
-	# righe strette: con 10 giocatori e tutte le regole la sala deve stare nello schermo anche su iPad
-	dx.add_theme_constant_override("separation", 5)
-	dx.custom_minimum_size = Vector2(640, 0)
-	h.add_child(dx)
-	sala_conteggio = etichetta("Giocatori: 0 di 10", f_titolo, 44, ROSSO)
-	dx.add_child(sala_conteggio)
+	sala_url.custom_minimum_size = Vector2(400, 0)
+	a.add_child(sala_url)
+	a.add_child(HSeparator.new())
+	sala_conteggio = etichetta("Giocatori: 0 di 10", f_titolo, 32, ROSSO)
+	sala_conteggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	a.add_child(sala_conteggio)
 	sala_giocatori = GridContainer.new()
 	sala_giocatori.columns = 2
-	sala_giocatori.custom_minimum_size = Vector2(620, 110)
-	sala_giocatori.add_theme_constant_override("h_separation", 14)
-	sala_giocatori.add_theme_constant_override("v_separation", 5)
-	dx.add_child(sala_giocatori)
-	dx.add_child(HSeparator.new())
-	dx.add_child(etichetta("REGOLE DELLA CASA", f_titolo, 34, ROSSO))
-	_opzione(dx, "versione", "Carte o token", [["carte", "carte"], ["token", "token"]], "carte")
-	_opzione(dx, "pista", "Pista", [["corta", 2], ["media", 4], ["lunga", 6]], 4)
-	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
-	_opzione(dx, "sfida", "Corsa al dado", [["sì", "dadi"], ["quiz sul film", "quiz"], ["no", "no"]], "dadi")
-	_opzione(dx, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
-	_opzione(dx, "siepi", "Siepi sulla pista", [["nessuna", "nessuna"], ["poche", "poche"], ["normali", "normali"], ["molte", "molte"]], "poche")
-	_opzione(dx, "sorpasso", "Cavallo davanti", [["solo il primo", "primo"], ["tutta la fila sulla corsia", "corsia"]], "primo")
-	_opzione(dx, "libera", "Puntate", [["pile di talloncini", false], ["libere (10 quote a testa)", true]], false)
-	_opzione(dx, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)
-	var rs := HBoxContainer.new()
-	rs.add_theme_constant_override("separation", 8)
-	var ls := etichetta("Sacchetto", f_testo, 28, SCURO)
-	ls.custom_minimum_size = Vector2(200, 0)
+	sala_giocatori.custom_minimum_size = Vector2(400, 0)
+	sala_giocatori.add_theme_constant_override("h_separation", 6)
+	sala_giocatori.add_theme_constant_override("v_separation", 6)
+	a.add_child(sala_giocatori)
+	var hbb := HBoxContainer.new()
+	hbb.add_theme_constant_override("separation", 10)
+	hbb.alignment = BoxContainer.ALIGNMENT_CENTER
+	sala_bot = bottone("+ giocatore finto", 24, Color("#7a6a5a"))
+	sala_bot.pressed.connect(func(): comando.emit("bot", null))
+	hbb.add_child(sala_bot)
+	sala_togli = bottone("Togli i finti", 24, Color("#7a6a5a"))
+	sala_togli.pressed.connect(func(): comando.emit("togli_bot", null))
+	hbb.add_child(sala_togli)
+	var spazio := Control.new()
+	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	a.add_child(spazio)
+	a.add_child(hbb)
+	# ---- colonna 2: la pista
+	var b := _colonna("LA PISTA", 560)
+	_opzione(b, "versione", "Carte o token", [["carte", "carte"], ["token", "token"]], "carte")
+	_opzione(b, "pista", "Lunghezza", [["corta", 2], ["media", 4], ["lunga", 6]], 4)
+	_opzione(b, "siepi", "Siepi sulla pista", [["nessuna", "nessuna"], ["poche", "poche"], ["normali", "normali"], ["molte", "molte"]], "poche")
+	_opzione(b, "corsia_extra", "Corsie", [["tre", false], ["quattro (una interna in più)", true]], false)
+	anteprima = AnteprimaPista.new()
+	anteprima.custom_minimum_size = Vector2(520, 300)
+	anteprima.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	b.add_child(anteprima)
+	var bn := bottone("Un'altra pista", 24, Color("#a08c74"))
+	bn.pressed.connect(func(): comando.emit("altra_pista", null))
+	b.add_child(bn)
+	# ---- colonna 3: le regole del gioco e la partenza
+	var c := _colonna("REGOLE DELLA CASA", 600)
+	_opzione_posta(c)
+	_opzione(c, "sfida", "Corsa al dado", [["sì", "dadi"], ["quiz sul film", "quiz"], ["no", "no"]], "dadi")
+	_opzione(c, "libera", "Puntate", [["pile di talloncini", false], ["libere (10 quote a testa)", true]], false)
+	_opzione(c, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
+	_opzione(c, "sorpasso", "Cavallo davanti", [["solo il primo", "primo"], ["tutta la fila sulla corsia", "corsia"]], "primo")
+	_opzione(c, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)
+	var rs := VBoxContainer.new()
+	rs.add_theme_constant_override("separation", 4)
+	var ls := etichetta("Sacchetto", f_testo, 26, SCURO)
 	rs.add_child(ls)
 	bt_sacchetto = bottone("Modifica sacchetto (20 token)", 24, Color("#a08c74"))
+	bt_sacchetto.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	bt_sacchetto.pressed.connect(func():
 		if _versione == "carte":
 			mazzo_box.visible = true
 		else:
 			sacchetto_box.visible = true)
 	rs.add_child(bt_sacchetto)
-	dx.add_child(rs)
+	c.add_child(rs)
 	_crea_sacchetto()
 	_crea_mazzo()
+	var spazio2 := Control.new()
+	spazio2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.add_child(spazio2)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 16)
-	dx.add_child(hb)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	c.add_child(hb)
 	sala_parti = bottone("NUOVA CORSA!", 50, Color("#1d7a3a"))
-	sala_parti.custom_minimum_size = Vector2(320, 90)
+	sala_parti.custom_minimum_size = Vector2(330, 96)
 	sala_parti.disabled = true
 	sala_parti.pressed.connect(func(): comando.emit("parti", null))
 	hb.add_child(sala_parti)
 	sala_riprendi = bottone("RIPRENDI", 36, Color("#3d5a80"))
-	sala_riprendi.custom_minimum_size = Vector2(0, 90)
+	sala_riprendi.custom_minimum_size = Vector2(0, 96)
 	sala_riprendi.visible = false
 	sala_riprendi.pressed.connect(func(): comando.emit("riprendi", null))
 	hb.add_child(sala_riprendi)
-	sala_bot = bottone("+ giocatore finto", 26, Color("#7a6a5a"))
-	sala_bot.pressed.connect(func(): comando.emit("bot", null))
-	hb.add_child(sala_bot)
-	sala_togli = bottone("Togli i finti", 26, Color("#7a6a5a"))
-	sala_togli.pressed.connect(func(): comando.emit("togli_bot", null))
-	hb.add_child(sala_togli)
 
-func _opzione(dove: Control, chiave: String, titolo: String, valori: Array, iniziale) -> void:
+## Posta a testa: qualche valore pronto, oppure la cifra che si vuole (con + e - o scrivendola)
+func _opzione_posta(dove: Control) -> void:
+	_opzione(dove, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 8)
-	var l := etichetta(titolo, f_testo, 28, SCURO)
-	l.custom_minimum_size = Vector2(200, 0)
+	var l := etichetta("oppure", f_testo, 24, SCURO)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(l)
+	var meno := bottone("-", 30, Color("#7a6a5a"))
+	meno.custom_minimum_size = Vector2(56, 52)
+	r.add_child(meno)
+	posta_campo = LineEdit.new()
+	posta_campo.text = "10"
+	posta_campo.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	posta_campo.custom_minimum_size = Vector2(110, 52)
+	posta_campo.add_theme_font_override("font", f_titolo)
+	posta_campo.add_theme_font_size_override("font_size", 32)
+	posta_campo.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
+	posta_campo.add_theme_stylebox_override("normal", stile(Color.WHITE, Color("#8a5a2a"), 12, 3, false))
+	posta_campo.add_theme_stylebox_override("focus", stile(Color.WHITE, ROSSO, 12, 4, false))
+	posta_campo.add_theme_color_override("font_color", SCURO)
+	r.add_child(posta_campo)
+	var piu := bottone("+", 30, Color("#7a6a5a"))
+	piu.custom_minimum_size = Vector2(56, 52)
+	r.add_child(piu)
+	var e := etichetta("euro", f_testo, 24, SCURO)
+	e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(e)
+	var manda := func(x: float):
+		x = clampf(snappedf(x, 0.5), 0.0, 1000.0)
+		posta_campo.text = _euro_breve(x)
+		comando.emit("opzione", ["posta", x])
+	meno.pressed.connect(func(): manda.call(_posta_scritta() - 1.0))
+	piu.pressed.connect(func(): manda.call(_posta_scritta() + 1.0))
+	posta_campo.text_submitted.connect(func(_t): manda.call(_posta_scritta()))
+	posta_campo.focus_exited.connect(func(): manda.call(_posta_scritta()))
+	dove.add_child(r)
+
+func _posta_scritta() -> float:
+	var t := posta_campo.text.replace(",", ".").replace("euro", "").strip_edges()
+	return float(t) if t.is_valid_float() else 0.0
+
+func _euro_breve(x: float) -> String:
+	return str(int(x)) if is_equal_approx(x, roundf(x)) else ("%.2f" % x).replace(".", ",")
+
+func anteprima_pista(p: Pista) -> void:
+	if anteprima:
+		anteprima.imposta(p)
+
+func _opzione(dove: Control, chiave: String, titolo: String, valori: Array, iniziale) -> void:
+	# titolo sopra e pulsanti sotto, che vanno a capo se non ci stanno
+	var r := VBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	var l := etichetta(titolo, f_testo, 26, SCURO)
+	r.add_child(l)
+	var fila := HFlowContainer.new()
+	fila.add_theme_constant_override("h_separation", 8)
+	fila.add_theme_constant_override("v_separation", 6)
+	r.add_child(fila)
 	var bs := []
 	for v in valori:
 		var b := bottone(v[0], 24, Color("#a08c74"))
@@ -976,7 +1067,7 @@ func _opzione(dove: Control, chiave: String, titolo: String, valori: Array, iniz
 				x.button_pressed = x == b
 			comando.emit("opzione", [chiave, v[1]]))
 		bs.append(b)
-		r.add_child(b)
+		fila.add_child(b)
 	sala_opzioni[chiave] = bs
 	dove.add_child(r)
 
@@ -1214,9 +1305,12 @@ func togli_quiz() -> void:
 func imposta_opzione(chiave: String, valore) -> void:
 	for b in sala_opzioni.get(chiave, []):
 		b.button_pressed = b.get_meta("valore") == valore
+	if chiave == "posta" and posta_campo and not posta_campo.has_focus():
+		posta_campo.text = _euro_breve(float(valore))
 
 func mostra_sala(si: bool) -> void:
 	sala.visible = si
+	avatar.visible = not si
 	qr_box.visible = not si and qr_mini.texture != null
 	if si:
 		fumetto.visible = false
@@ -1244,19 +1338,31 @@ func aggiorna_sala(m: Motore) -> void:
 	for c in sala_giocatori.get_children():
 		c.queue_free()
 	for g in m.giocatori:
+		# una scheda piccola: ritratto, nome e sotto il personaggio (i finti hanno il bordo grigio)
 		var p := PanelContainer.new()
-		p.add_theme_stylebox_override("panel", stile(Color("#fff"), Color("#d9c39a"), 14, 3, false))
-		p.custom_minimum_size = Vector2(300, 0)
+		p.add_theme_stylebox_override("panel", stile(Color("#fff"), Color("#b0a090") if g["bot"] else Color("#d9a83a"), 12, 3, false))
+		p.custom_minimum_size = Vector2(197, 0)
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
+		h.add_theme_constant_override("separation", 6)
 		var t := TextureRect.new()
 		t.texture = tex_giocatore(g)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.custom_minimum_size = Vector2(46, 46)
+		t.custom_minimum_size = Vector2(42, 42)
 		h.add_child(t)
-		var l := etichetta(g["nome"] + (" (finto)" if g["bot"] else ""), f_testo, 26, SCURO)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(l)
+		var vv := VBoxContainer.new()
+		vv.add_theme_constant_override("separation", -4)
+		vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nome := str(g.get("base", g["nome"]))
+		var l := etichetta(nome, f_testo, 21, SCURO)
+		l.clip_text = true
+		l.custom_minimum_size = Vector2(130, 0)
+		vv.add_child(l)
+		var pers := str(g["nome"]).trim_prefix(nome).strip_edges().trim_prefix("(").trim_suffix(")")
+		var l2 := etichetta(pers + (" - finto" if g["bot"] else ""), f_testo, 16, Color("#7a6a5a"))
+		l2.clip_text = true
+		l2.custom_minimum_size = Vector2(130, 0)
+		vv.add_child(l2)
+		h.add_child(vv)
 		p.add_child(h)
 		sala_giocatori.add_child(p)
 	sala_conteggio.text = "Giocatori: %d di %d" % [m.giocatori.size(), Motore.MAX_GIOCATORI]

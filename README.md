@@ -110,10 +110,18 @@ attivi a quando si riattivano) tutti i cavalli corrono insieme, nello stesso tem
 turno, quindi chi ha fatto più caselle (o si è mosso due volte perché riattivato) va più veloce. Dalla barra in basso si sceglie la vista: **Dall'alto** oppure in soggettiva da uno degli otto
 cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla tabella dei risultati.
 
+## La pagina iniziale
+
+All'apertura la TV mostra una pagina a tutto schermo in tre colonne: QR, codice e giocatori; la pista (versione,
+lunghezza, siepi, corsie) con l'**anteprima** vista dall'alto e il tasto **Un'altra pista**; le regole della casa e
+**NUOVA CORSA!**. La **posta** si sceglie tra i valori pronti oppure scrivendo la cifra (o con + e -).
+
 ## Siepi, sorpasso e giocatori finti
 
 - **Siepi sulla pista** (versione a carte): nessuna, poche (una strettoia su un lato), normali (una per lato) o molte
-  (due per lato). Nelle strettoie la siepe chiude la corsia **esterna**: quella interna resta sempre aperta.
+  (due per lato). Ogni siepe chiude una corsia a caso (interna, centrale o esterna) per un tratto di rettilineo, ma
+  mai l'ultima fila prima di una curva: l'ingresso delle curve resta sempre libero.
+- **Corsie**: tre, oppure quattro con una corsia interna in più, che nelle curve ha una casella sola per mezza curva.
 - **Cavallo davanti** (effetto di sorpasso): supera **solo il primo** cavallo davanti, oppure **tutta la fila** di
   cavalli attaccati sulla sua corsia (cambiare corsia diventa una strategia).
 - Sui rettilinei a ogni passo si può cambiare corsia, anche più volte nella stessa mossa; nelle curve no.

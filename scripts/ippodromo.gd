@@ -455,13 +455,19 @@ func _siepe() -> void:
 				break
 		if nuovo:
 			lungo.append(q)
-	# nelle strettoie la corsia esterna è siepe
+	# nelle strettoie una corsia è siepe (non nell'ultima fila prima di una curva)
 	var strette := []
-	for sg in pista.segmenti:
-		if sg["pezzo"] == "S":
+	for si in pista.segmenti.size():
+		var sg: Dictionary = pista.segmenti[si]
+		var ch := Pista.corsia_siepe(sg["pezzo"])
+		if ch >= 0:
+			var fine: float = sg["s1"]
+			var nx: Dictionary = pista.segmenti[(si + 1) % pista.segmenti.size()]
+			if nx["tipo"] == "c":
+				fine -= Pista.LUNG_FILA
 			var ss: float = sg["s0"] + 0.6
-			while ss < sg["s1"] - 0.5:
-				strette.append(pista.punto(ss, Pista.R0 + Pista.LARG_CORSIA * (Pista.CORSIE - 0.5)))
+			while ss < fine - 0.5:
+				strette.append(pista.punto(ss, Pista.R0 + Pista.LARG_CORSIA * (ch + 0.5)))
 				ss += 0.9
 	lungo.append_array(strette)
 	var mmb := MultiMesh.new()

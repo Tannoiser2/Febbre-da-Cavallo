@@ -4,7 +4,8 @@ extends RefCounted
 ## Unità: 1 = 1 cm, come i pezzi stampati.
 ## Pezzi:
 ##   "R"    rettilineo, 3 corsie per 3 file (la versione con i token usa file_per_tratto = 4)
-##   "S"    strettoia: come il rettilineo ma la corsia esterna è siepe (2 corsie): la corsia interna resta sempre libera
+##   "S<n>" strettoia: come il rettilineo ma la corsia n (interna, centrale o esterna) è siepe; se dopo c'è una curva
+##          l'ultima fila resta aperta, così la siepe non chiude mai l'ingresso della curva
 ##   "C45"  curva di 45 gradi, caselle 1, 1, 2 (dalla corsia interna all'esterna)
 ##   "C90"  curva di 90 gradi, caselle 1, 2, 3
 ##   "C180" curva di 180 gradi, caselle 2, 3, 4
@@ -12,14 +13,33 @@ extends RefCounted
 
 const PARTENZA := -1
 const TRAGUARDO := -2
-const CORSIE := 3
 const LARG_CORSIA := 2.33
-const R0 := 3.75            # raggio del bordo interno delle curve
 const BORDO := 0.4
 const LUNG_FILA := 5.8      # lunghezza di una fila nel rettilineo
-const R_MEDIO := R0 + LARG_CORSIA * 1.5
 const ANGOLO := {"C45": 45.0, "C90": 90.0, "C180": 180.0}
-const CELLE := {"C45": [1, 1, 2], "C90": [1, 2, 3], "C180": [2, 3, 4]}
+const CELLE_3 := {"C45": [1, 1, 2], "C90": [1, 2, 3], "C180": [2, 3, 4]}
+# Corsie: 3, oppure 4 con l'opzione della corsia interna in più (nelle curve una casella sola).
+# Le corsie di prima restano dove sono: quella nuova sta all'interno, quindi il bordo interno si stringe.
+static var CORSIE := 3
+static var R0 := 3.75       # raggio del bordo interno delle curve
+static var R_MEDIO := 3.75 + LARG_CORSIA * 1.5
+
+static func imposta_corsie(n: int) -> void:
+	CORSIE = clampi(n, 3, 4)
+	R0 = 3.75 - LARG_CORSIA * (CORSIE - 3)
+	R_MEDIO = R0 + LARG_CORSIA * CORSIE / 2.0
+
+static func celle_curva(pezzo: String) -> Array:
+	var c: Array = CELLE_3[pezzo]
+	return ([1] + c) if CORSIE == 4 else c
+
+## Corsia chiusa dalla siepe in un pezzo strettoia ("S0", "S1", ...); -1 se non è una strettoia
+static func corsia_siepe(pezzo: String) -> int:
+	if not pezzo.begins_with("S"):
+		return -1
+	if pezzo.length() == 1:
+		return CORSIE - 1
+	return clampi(int(pezzo.substr(1)), 0, CORSIE - 1)
 
 var pezzi := []             # sequenza dei pezzi
 var file_per_tratto := 4
@@ -66,7 +86,8 @@ static func a_sorpresa(dritti: int, rng: RandomNumberGenerator, siepi := "normal
 		var posti := range(1, dritti)
 		posti.shuffle()
 		for k in mini(quante, posti.size()):
-			lato_p[posti[k]] = "S"
+			# la siepe sta su una corsia a caso: interna, centrale o esterna
+			lato_p[posti[k]] = "S%d" % rng.randi_range(0, CORSIE - 1)
 		pz.append_array(lato_p)
 		pz.append_array(testate[rng.randi() % testate.size()])
 	return Pista.new(0, 3, pz)
@@ -79,7 +100,7 @@ func _costruisci() -> void:
 	for i in pezzi.size():
 		var t: String = pezzi[i]
 		var nrm := Vector2(d.y, -d.x)
-		if t == "R" or t == "S":
+		if t == "R" or t.begins_with("S"):
 			var L := file_per_tratto * LUNG_FILA
 			segmenti.append({"tipo": "r", "pezzo": t, "s0": s, "s1": s + L, "p": p, "d": d, "n": nrm, "ang": 0.0})
 			p += d * L
@@ -117,10 +138,13 @@ func _costruisci() -> void:
 		var sg: Dictionary = segmenti[si]
 		if sg["tipo"] == "r":
 			var nf := int(round((sg["s1"] - sg["s0"]) / LUNG_FILA))
+			var chiusa := corsia_siepe(sg["pezzo"])
+			var dopo_curva: bool = si + 1 < segmenti.size() and segmenti[si + 1]["tipo"] == "c" or si + 1 == segmenti.size() and segmenti[0]["tipo"] == "c"
 			for j in nf:
 				var fila := []
 				for l in CORSIE:
-					if sg["pezzo"] == "S" and l == CORSIE - 1:
+					# la siepe non chiude l'ultima fila prima di una curva: dalla curva si entra solo dritti
+					if l == chiusa and not (dopo_curva and j == nf - 1):
 						continue
 					var id := _nuova_cella(l, "r", sg["s0"] + j * LUNG_FILA, sg["s0"] + (j + 1) * LUNG_FILA, file.size(), si)
 					fila.append(id)
@@ -128,7 +152,7 @@ func _costruisci() -> void:
 				file.append(fila)
 		else:
 			for l in CORSIE:
-				var k: int = CELLE[sg["pezzo"]][l]
+				var k: int = celle_curva(sg["pezzo"])[l]
 				var q2: float = (sg["s1"] - sg["s0"]) / k
 				for j in k:
 					var id := _nuova_cella(l, "c", sg["s0"] + j * q2, sg["s0"] + (j + 1) * q2, -1, si)
@@ -359,4 +383,6 @@ func descrivi_vicina(da: int, a: int) -> String:
 	return ", ".join(parti) if parti.size() else "accanto"
 
 func nome_corsia(c: int) -> String:
+	if CORSIE == 4:
+		return ["corsia più interna", "corsia interna", "corsia centrale", "corsia esterna"][c]
 	return ["corsia interna", "corsia centrale", "corsia esterna"][c]
