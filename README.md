@@ -100,6 +100,15 @@ Regole comuni alle due versioni:
 - un cavallo spostato da un effetto esegue la carta (o il token) della casella dove finisce **solo** con l'opzione
   **Effetto multiplo**.
 
+## Zoom e replay
+
+Quando dal telefono si guarda un cavallo da muovere, la TV si avvicina a quel cavallo e alle caselle dove può
+andare; guardando un altro cavallo lo zoom si sposta, e scelta la mossa il cavallo corre e la vista torna generale.
+
+A fine corsa parte il **replay** di tutta la corsa, continuo e senza turni (le mosse si accavallano come in una
+corsa vera). Dalla barra in basso si sceglie la vista: **Dall'alto** oppure in soggettiva da uno degli otto
+cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla tabella dei risultati.
+
 ## Quiz sul film
 
 Opzione **Corsa al dado: quiz sul film** nella sala d'attesa: al posto della corsa al dado (anche quella del "?")

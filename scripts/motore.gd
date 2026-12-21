@@ -1241,6 +1241,7 @@ func _fine_corsa() -> void:
 	cambiato.emit()
 	await v.arrivo(vincitore)
 	await v.dici(Dati.frase("traguardo", {"c": Dati.nome(vincitore)}), "festeggia")
+	await v.replay()
 	await v.dici(Dati.frase("svela"), "sussurra")
 	risultati = []
 	var qe := quota_euro()

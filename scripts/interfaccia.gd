@@ -1426,10 +1426,59 @@ func mostra_risultati(m: Motore, ris: Array, rivela_fino: int) -> void:
 		var b1 := bottone("UN'ALTRA CORSA!", 44, Color("#1d7a3a"))
 		b1.pressed.connect(func(): comando.emit("altra", null))
 		hb.add_child(b1)
+		var br := bottone("Rivedi la corsa", 30, Color("#3d5a80"))
+		br.pressed.connect(func(): comando.emit("rivedi", null))
+		hb.add_child(br)
 		var b2 := bottone("Torna alla sala", 30, Color("#7a6a5a"))
 		b2.pressed.connect(func(): comando.emit("sala", null))
 		hb.add_child(b2)
 		v.add_child(hb)
+
+## Barra del replay in basso: vista dall'alto, vista da uno degli otto cavalli, fine replay
+var replay_box: PanelContainer
+var _replay_bt := []
+func mostra_replay(si: bool) -> void:
+	if not si:
+		if is_instance_valid(replay_box):
+			replay_box.queue_free()
+		replay_box = null
+		return
+	replay_box = PanelContainer.new()
+	replay_box.add_theme_stylebox_override("panel", stile(CREMA, ROSSO, 20, 5))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	replay_box.add_child(h)
+	var t := etichetta("REPLAY", f_titolo, 34, ROSSO)
+	t.custom_minimum_size = Vector2(110, 0)
+	h.add_child(t)
+	_replay_bt = []
+	var ba := bottone("Dall'alto", 22, Color("#3d5a80"))
+	ba.custom_minimum_size = Vector2(120, 54)
+	ba.pressed.connect(func(): comando.emit("replay_vista", -1))
+	h.add_child(ba)
+	_replay_bt.append(ba)
+	for i in 8:
+		var col := Color(Dati.CAVALLI[i]["colore"])
+		var b := bottone(Dati.nome(i), 20, col.darkened(0.15) if i != 1 else col.darkened(0.35))
+		b.custom_minimum_size = Vector2(118, 54)
+		b.clip_text = true
+		b.pressed.connect(func(): comando.emit("replay_vista", i))
+		h.add_child(b)
+		_replay_bt.append(b)
+	var bf := bottone("Fine", 22, Color("#7a6a5a"))
+	bf.custom_minimum_size = Vector2(90, 54)
+	bf.pressed.connect(func(): comando.emit("replay_stop", null))
+	h.add_child(bf)
+	add_child(replay_box)
+	replay_box.reset_size()
+	var vp := get_viewport_rect().size
+	replay_box.position = Vector2((vp.x - replay_box.size.x) / 2.0, vp.y - replay_box.size.y - 16.0)
+	evidenzia_replay(-1)
+
+func evidenzia_replay(cid: int) -> void:
+	for i in _replay_bt.size():
+		var b: Button = _replay_bt[i]
+		b.modulate = Color.WHITE if i == cid + 1 else Color(1, 1, 1, 0.6)
 
 func nascondi_risultati() -> void:
 	finale.visible = false

@@ -644,7 +644,7 @@ func _punti_percorso(cid: int, perc: Array, da: int) -> Array:
 		prec = c
 	return pts
 
-func anima_mossa(cid: int, perc: Array, da: int, velocita := 1.0) -> void:
+func anima_mossa(cid: int, perc: Array, da: int, velocita := 1.0, segui := true) -> void:
 	var h: Cavallo3D = cavalli[cid]
 	_in_moto[cid] = true
 	h.modello.rotation = Vector3.ZERO
@@ -655,7 +655,9 @@ func anima_mossa(cid: int, perc: Array, da: int, velocita := 1.0) -> void:
 	if perc.size() >= 2 and perc[-1] == Pista.PARTENZA:
 		avanti = false
 	h.galoppa(true)
-	_segui = h
+	_zoom_punti = []
+	if segui:
+		_segui = h
 	var vel := VEL * velocita * (1.0 if avanti else 0.55)
 	for i in range(1, pts.size()):
 		var a: Vector3 = pts[i - 1]
@@ -977,6 +979,97 @@ func evidenzia_cavalli(ids: Array) -> void:
 	for h in cavalli:
 		h.evidenzia(ids.has(h.id))
 
+# ------------------------------------------------------------------ replay della corsa
+## Rivede tutta la corsa di fila, senza turni: le mosse si accavallano un po' per sembrare una corsa vera.
+## pov: -1 vista dall'alto, altrimenti la telecamera sta sul cavallo (soggettiva).
+var pov := -1
+var replay_stop := false
+var in_replay := false
+var _pov_pos := Vector3.ZERO
+var _pov_guarda := Vector3.ZERO
+
+func durata_mossa(cid: int, perc: Array, da: int, velocita: float) -> float:
+	var pts := _punti_percorso(cid, perc, da)
+	var L := 0.0
+	for i in range(1, pts.size()):
+		L += (pts[i] as Vector3).distance_to(pts[i - 1])
+	return L / (VEL * velocita)
+
+func replay(eventi: Array, velocita := 1.6) -> void:
+	in_replay = true
+	replay_stop = false
+	_segui = null
+	_zoom_punti = []
+	for h in cavalli:
+		h.imposta(true, false)
+		h.position = pos_cavallo(h.id, Pista.PARTENZA)
+		h.basis = _base_dir(dir_cella(Pista.PARTENZA))
+		h.modello.rotation = Vector3.ZERO
+	for t in token_nodi.values():
+		t.visible = false
+	if _bande:
+		_bande.visible = false
+	await get_tree().create_timer(0.8).timeout
+	for e in eventi:
+		if replay_stop:
+			break
+		var cid: int = e["cid"]
+		# lo stesso cavallo non parte finché non ha finito la mossa di prima
+		while _in_moto.get(cid, false) and not replay_stop:
+			await get_tree().process_frame
+		var h: Cavallo3D = cavalli[cid]
+		match e["t"]:
+			"m":
+				var dur := durata_mossa(cid, e["perc"], e["da"], velocita)
+				anima_mossa(cid, e["perc"], e["da"], velocita, false)
+				await get_tree().create_timer(clampf(dur * 0.35, 0.2, 0.9)).timeout
+			"z":
+				if e["fuori"]:
+					h.imposta(true, true)
+					_metti_zoppo(h, e["cella"])
+				else:
+					h.imposta(true, false)
+					if e.get("torna", -99) >= 0:
+						h.position = pos_cavallo(cid, e["torna"])
+				await get_tree().create_timer(0.3).timeout
+	while _in_moto.size() and not replay_stop:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.6).timeout
+	for t in token_nodi.values():
+		t.visible = true
+	if _bande:
+		_bande.visible = true
+	imposta_pov(-1)
+	in_replay = false
+
+var _fov_base := 0.0
+func imposta_pov(cid: int) -> void:
+	if _fov_base == 0.0:
+		_fov_base = cam.fov
+	pov = cid
+	cam.fov = 72.0 if cid >= 0 else _fov_base
+	# in soggettiva i nomi dei cavalli vicini riempirebbero lo schermo: si vedono solo dall'alto
+	for h in cavalli:
+		h.etichetta.visible = cid < 0
+	if cid >= 0:
+		var h: Cavallo3D = cavalli[cid]
+		_pov_pos = h.position + Vector3(0, 4.0, 0)
+		_pov_guarda = h.position - h.basis.z * 10.0
+
+## Telecamera in soggettiva: appena sopra e dietro la testa del cavallo, guarda avanti nel verso della corsa
+func _camera_pov(delta: float) -> void:
+	var h: Cavallo3D = cavalli[pov]
+	var avanti := -h.basis.z
+	avanti.y = 0
+	avanti = avanti.normalized() if avanti.length() > 0.01 else Vector3.FORWARD
+	var vuole := h.position + Vector3(0, 3.3, 0) - avanti * 2.2
+	var guarda := h.position + avanti * 14.0 + Vector3(0, 0.8, 0)
+	var k := minf(1.0, delta * 5.0)
+	_pov_pos = _pov_pos.lerp(vuole, k)
+	_pov_guarda = _pov_guarda.lerp(guarda, k)
+	cam.position = _pov_pos
+	cam.look_at(_pov_guarda, Vector3.UP)
+
 # ------------------------------------------------------------------ telecamera
 func _inquadra_tutto(subito := false) -> void:
 	var larg := pista.massimo.x - pista.minimo.x + 6.0
@@ -1016,12 +1109,47 @@ func _inquadra_tutto(subito := false) -> void:
 
 func vista_generale() -> void:
 	_segui = null
+	_zoom_punti = []
 	_inquadra_tutto()
+
+## Zoom sul cavallo che si sta guardando dal telefono, comprese le caselle dove potrebbe andare.
+## Con cid < 0 si torna alla vista generale.
+var _zoom_punti: Array = []
+func zoom_su(cid: int, celle: Array) -> void:
+	_zoom_punti = []
+	if cid < 0 or cid >= cavalli.size():
+		return
+	_zoom_punti.append(cavalli[cid].position)
+	for c in celle:
+		if int(c) >= 0:
+			_zoom_punti.append(pos_cella(int(c)))
+		elif int(c) == Pista.TRAGUARDO:
+			_zoom_punti.append(pos_arrivato(cid))
+
+func _inquadra_punti() -> void:
+	var mn := Vector3(INF, 0, INF)
+	var mx := Vector3(-INF, 0, -INF)
+	for p in _zoom_punti:
+		mn = Vector3(minf(mn.x, p.x), 0, minf(mn.z, p.z))
+		mx = Vector3(maxf(mx.x, p.x), 0, maxf(mx.z, p.z))
+	var vp := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1920, 1080)
+	var fov_v := deg_to_rad(cam.fov)
+	var fov_h := 2.0 * atan(tan(fov_v / 2.0) * vp.x / maxf(1.0, vp.y))
+	var pitch := deg_to_rad(52.0)
+	var larg := (mx.x - mn.x) + 14.0
+	var prof := (mx.z - mn.z) + 12.0
+	# un po' più di margine: a sinistra c'è il cronista, a destra i ritratti
+	var d := maxf(larg / (2.0 * tan(fov_h / 2.0) * 0.62), prof * sin(pitch) / (2.0 * tan(fov_v / 2.0) * 0.7))
+	_cam_dist_obj = clampf(d, 22.0, _cam_dist_obj)
+	_cam_target_obj = (mn + mx) / 2.0 + Vector3(0, 0, -1.0)
 
 var camera_libera := false
 
 func _process(delta: float) -> void:
 	if cam == null or camera_libera:
+		return
+	if pov >= 0:
+		_camera_pov(delta)
 		return
 	if _segui:
 		_inquadra_tutto()
@@ -1031,6 +1159,8 @@ func _process(delta: float) -> void:
 		_cam_dist_obj = gen_d * zoom_segui
 	else:
 		_inquadra_tutto()
+		if _zoom_punti.size():
+			_inquadra_punti()
 	var k := minf(1.0, delta * 1.6)
 	_cam_target = _cam_target.lerp(_cam_target_obj, k)
 	_cam_dist = lerpf(_cam_dist, _cam_dist_obj, k)

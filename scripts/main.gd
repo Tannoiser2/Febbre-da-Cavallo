@@ -262,6 +262,13 @@ func _comando(nome: String, valore) -> void:
 			rete.schermo_intero()
 		"decidi":
 			_forza = true
+		"rivedi":
+			vista.replay()
+		"replay_vista":
+			ip.imposta_pov(int(valore))
+			ui.evidenzia_replay(int(valore))
+		"replay_stop":
+			ip.replay_stop = true
 		"altra":
 			_scelta_fine = "altra"
 		"sala":

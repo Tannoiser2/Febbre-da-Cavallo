@@ -24,3 +24,4 @@ func svela(_ris: Array) -> void: pass
 func quiz_mostra(_q: Dictionary) -> void: pass
 func quiz_sbagliato(_uid: String, _k: int) -> void: pass
 func quiz_soluzione(_q: Dictionary, _vince: String) -> void: pass
+func replay() -> void: pass

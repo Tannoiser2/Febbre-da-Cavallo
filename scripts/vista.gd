@@ -53,7 +53,11 @@ func dici(t: String, posa := "parla") -> void:
 		elif passato > stima:
 			break
 
+## Tutte le mosse della corsa, per il replay finale
+var registro: Array = []
+
 func partenza() -> void:
+	registro = []
 	ui.nascondi_pile()
 	ip.vista_generale()
 	aggiorna()
@@ -130,6 +134,7 @@ func _primo() -> int:
 
 func muovi(cid: int, perc: Array, da: int) -> void:
 	var primo_prima := _primo()
+	registro.append({"t": "m", "cid": cid, "perc": perc.duplicate(), "da": da})
 	rete.suono("galoppo_via")
 	await ip.anima_mossa(cid, perc, da, main.veloce)
 	rete.suono("galoppo_stop")
@@ -161,6 +166,7 @@ func token_sposta(da: int, a: int, tipo: String) -> void:
 	await ip.anima_token_sposta(da, a, tipo)
 
 func zoppo(cid: int, fuori: bool) -> void:
+	registro.append({"t": "z", "cid": cid, "fuori": fuori, "cella": m.cavalli[cid]["cella_zoppo"], "torna": m.cavalli[cid]["cella"]})
 	if fuori:
 		rete.suono("azzoppato")
 	await ip.anima_zoppo(cid, m.cavalli[cid]["cella_zoppo"], fuori)
@@ -176,6 +182,21 @@ func arrivo(cid: int) -> void:
 	ip._segui = ip.cavalli[cid]
 	await _attendi(2.5)
 	ip.vista_generale()
+
+## Replay di tutta la corsa, continuo; dalla barra in basso si sceglie la vista (dall'alto o da un cavallo)
+func replay() -> void:
+	if registro.is_empty() or ip.in_replay:
+		return
+	var ris_visibili: bool = ui.finale.visible
+	ui.finale.visible = false
+	ui.mostra_banner("")
+	ui.mostra_replay(true)
+	commenta("Rivediamo la corsa!", "indica")
+	await ip.replay(registro, 2.2 * main.veloce)
+	ui.mostra_replay(false)
+	ip.sincronizza(m)
+	ip.vista_generale()
+	ui.finale.visible = ris_visibili
 
 func svela(ris: Array) -> void:
 	ui.mostra_banner("")
@@ -253,14 +274,21 @@ func guarda(cid: int, d: Dictionary) -> void:
 	ip.evidenzia_cavalli([cid])
 	var mp: Dictionary = d.get("anteprime", {}).get(str(cid), {})
 	var celle := []
+	var dove := []
 	var n := 1
 	for c in mp.get("celle", []):
 		if c.has("n"):
 			celle.append({"t": str(n), "cella": int(c["k"])})
+			dove.append(int(c["k"]))
 			n += 1
+	if mp.get("arrivo", false):
+		dove.append(Pista.TRAGUARDO)
 	ip.mostra_marcatori(celle)
+	# la TV si avvicina al cavallo guardato e alle caselle dove può andare; scegliendo un altro cavallo lo zoom si sposta
+	ip.zoom_su(cid, dove)
 
 func togli_domanda() -> void:
 	ui.bt_decidi.visible = false
+	ip.zoom_su(-1, [])
 	ip.togli_marcatori()
 	ip.evidenzia_cavalli([])
