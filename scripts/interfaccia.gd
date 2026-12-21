@@ -900,7 +900,8 @@ func _crea_sala() -> void:
 	sala_url.custom_minimum_size = Vector2(420, 0)
 	sx.add_child(sala_url)
 	var dx := VBoxContainer.new()
-	dx.add_theme_constant_override("separation", 12)
+	# righe strette: con 10 giocatori e tutte le regole la sala deve stare nello schermo anche su iPad
+	dx.add_theme_constant_override("separation", 5)
 	dx.custom_minimum_size = Vector2(640, 0)
 	h.add_child(dx)
 	sala_conteggio = etichetta("Giocatori: 0 di 10", f_titolo, 44, ROSSO)
@@ -909,7 +910,7 @@ func _crea_sala() -> void:
 	sala_giocatori.columns = 2
 	sala_giocatori.custom_minimum_size = Vector2(620, 110)
 	sala_giocatori.add_theme_constant_override("h_separation", 14)
-	sala_giocatori.add_theme_constant_override("v_separation", 8)
+	sala_giocatori.add_theme_constant_override("v_separation", 5)
 	dx.add_child(sala_giocatori)
 	dx.add_child(HSeparator.new())
 	dx.add_child(etichetta("REGOLE DELLA CASA", f_titolo, 34, ROSSO))
@@ -918,6 +919,8 @@ func _crea_sala() -> void:
 	_opzione(dx, "posta", "Posta a testa", [["15 euro", 15.0], ["10 euro", 10.0], ["3 euro", 3.0], ["1,50 euro", 1.5], ["per gioco", 0.0]], 10.0)
 	_opzione(dx, "sfida", "Corsa al dado", [["sì", "dadi"], ["quiz sul film", "quiz"], ["no", "no"]], "dadi")
 	_opzione(dx, "cattiva", "Effetto multiplo", [["no", false], ["sì, versione cattiva", true]], false)
+	_opzione(dx, "siepi", "Siepi sulla pista", [["nessuna", "nessuna"], ["poche", "poche"], ["normali", "normali"], ["molte", "molte"]], "poche")
+	_opzione(dx, "sorpasso", "Cavallo davanti", [["solo il primo", "primo"], ["tutta la fila sulla corsia", "corsia"]], "primo")
 	_opzione(dx, "libera", "Puntate", [["pile di talloncini", false], ["libere (10 quote a testa)", true]], false)
 	_opzione(dx, "velocita", "Velocità di gioco", [["lenta", 0.7], ["normale", 1.0], ["veloce", 1.8]], 1.0)
 	var rs := HBoxContainer.new()

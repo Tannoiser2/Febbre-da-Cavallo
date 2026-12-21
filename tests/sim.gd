@@ -56,6 +56,8 @@ func _init() -> void:
 		m.cfg["versione"] = "carte" if i % 3 == 1 else "token"
 		m.cfg["libera"] = i % 5 == 2
 		m.cfg["quiz"] = i % 2 == 1
+		m.cfg["siepi"] = ["nessuna", "poche", "normali", "molte"][i % 4]
+		m.cfg["sorpasso"] = "corsia" if i % 3 == 0 else "primo"
 		m.cfg["posta"] = 10.0
 		if i % 5 == 0:
 			m.cfg["sacchetto"] = {"piu3": 4, "indietro": 4, "tre": 3, "azzoppato": 3, "allarme": 0}

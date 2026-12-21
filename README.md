@@ -105,10 +105,21 @@ Regole comuni alle due versioni:
 Quando dal telefono si guarda un cavallo da muovere, la TV si avvicina a quel cavallo e alle caselle dove può
 andare; guardando un altro cavallo lo zoom si sposta, e scelta la mossa il cavallo corre e la vista torna generale.
 
-A fine corsa parte il **replay** di tutta la corsa, continuo: per ogni turno dei cavalli (da quando sono tutti
+A fine corsa parte il **replay** di tutta la corsa, continuo e senza pause tra un turno e l'altro: per ogni turno dei cavalli (da quando sono tutti
 attivi a quando si riattivano) tutti i cavalli corrono insieme, nello stesso tempo, ognuno con la strada fatta in quel
 turno, quindi chi ha fatto più caselle (o si è mosso due volte perché riattivato) va più veloce. Dalla barra in basso si sceglie la vista: **Dall'alto** oppure in soggettiva da uno degli otto
 cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla tabella dei risultati.
+
+## Siepi, sorpasso e giocatori finti
+
+- **Siepi sulla pista** (versione a carte): nessuna, poche (una strettoia su un lato), normali (una per lato) o molte
+  (due per lato). Nelle strettoie la siepe chiude la corsia **esterna**: quella interna resta sempre aperta.
+- **Cavallo davanti** (effetto di sorpasso): supera **solo il primo** cavallo davanti, oppure **tutta la fila** di
+  cavalli attaccati sulla sua corsia (cambiare corsia diventa una strategia).
+- Sui rettilinei a ogni passo si può cambiare corsia, anche più volte nella stessa mossa; nelle curve no.
+- I giocatori finti giocano con una strategia: spingono avanti i cavalli su cui hanno puntato, mandano indietro
+  quelli degli altri quando il dado lo permette, li fanno finire sulle carte cattive (azzoppato compreso) o li fanno
+  avanzare il meno possibile, e scelgono gli effetti (sorpasso, riattivazione, riposo) a proprio favore.
 
 ## Quiz sul film
 

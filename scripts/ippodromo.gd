@@ -455,13 +455,13 @@ func _siepe() -> void:
 				break
 		if nuovo:
 			lungo.append(q)
-	# nelle strettoie la corsia interna è siepe
+	# nelle strettoie la corsia esterna è siepe
 	var strette := []
 	for sg in pista.segmenti:
 		if sg["pezzo"] == "S":
 			var ss: float = sg["s0"] + 0.6
 			while ss < sg["s1"] - 0.5:
-				strette.append(pista.punto(ss, Pista.R0 + Pista.LARG_CORSIA * 0.5))
+				strette.append(pista.punto(ss, Pista.R0 + Pista.LARG_CORSIA * (Pista.CORSIE - 0.5)))
 				ss += 0.9
 	lungo.append_array(strette)
 	var mmb := MultiMesh.new()
@@ -1021,16 +1021,15 @@ func replay(eventi: Array, ritmo := 1.0) -> void:
 			gruppi.append({"g": e.get("g", 0), "ev": []})
 		gruppi[-1]["ev"].append(e)
 	await get_tree().create_timer(1.0).timeout
+	# prima si prepara il piano di ogni turno (le posizioni d'arrivo servono a concatenare le mosse)
+	var piani := []
+	var dove := {}
+	for h in cavalli:
+		dove[h.id] = h.position
 	for gr in gruppi:
-		if replay_stop:
-			break
-		# chi torna dall'infortunio riparte dalla sua casella
 		for e in gr["ev"]:
-			if e["t"] == "z" and not e["fuori"]:
-				cavalli[e["cid"]].imposta(true, false)
-				cavalli[e["cid"]].modello.rotation = Vector3.ZERO
-				if int(e.get("torna", -99)) >= 0:
-					cavalli[e["cid"]].position = pos_cavallo(e["cid"], e["torna"])
+			if e["t"] == "z" and not e["fuori"] and int(e.get("torna", -99)) >= 0:
+				dove[e["cid"]] = pos_cavallo(e["cid"], e["torna"])
 		# tutta la strada di ogni cavallo nel turno, una mossa dopo l'altra
 		var tratti := {}
 		var fine := {}
@@ -1040,7 +1039,7 @@ func replay(eventi: Array, ritmo := 1.0) -> void:
 				continue
 			var cid: int = e["cid"]
 			var perc: Array = e["perc"]
-			var pts := _punti_percorso(cid, perc, e["da"], fine.get(cid, null))
+			var pts := _punti_percorso(cid, perc, e["da"], fine.get(cid, dove[cid]))
 			var avanti := true
 			if perc.size() >= 2 and perc[-1] != Pista.TRAGUARDO and perc[0] != Pista.PARTENZA:
 				avanti = pista.progresso(perc[-1]) >= pista.progresso(perc[0]) or perc[0] < 0
@@ -1052,24 +1051,26 @@ func replay(eventi: Array, ritmo := 1.0) -> void:
 				if (pts[i] as Vector3).distance_to(pts[i - 1]) > 0.01:
 					tratti[cid].append([pts[i - 1], pts[i], avanti])
 			fine[cid] = pts[-1]
+			dove[cid] = pts[-1]
 			ultima[cid] = perc[-1] if perc.size() else -99
 		var lmax := 0.0
 		for cid in tratti:
 			lmax = maxf(lmax, _lunghezza(tratti[cid]))
 		var durata := clampf(lmax / (VEL * 0.55), SECONDI_TURNO_MIN, SECONDI_TURNO_MAX) / maxf(0.3, ritmo)
-		for cid in tratti:
-			_corri_tratti(cid, tratti[cid], durata, ultima[cid])
-		var t0 := Time.get_ticks_msec()
-		while _in_moto.size() and not replay_stop:
-			await get_tree().process_frame
-			if Time.get_ticks_msec() - t0 > (durata + 5.0) * 1000.0:
-				break
-		# chi si è azzoppato in questo turno si ribalta a fine corsa del turno
-		for e in gr["ev"]:
-			if e["t"] == "z" and e["fuori"]:
-				cavalli[e["cid"]].imposta(true, true)
-				_metti_zoppo(cavalli[e["cid"]], e["cella"])
-		await get_tree().create_timer(0.35 / maxf(0.3, ritmo)).timeout
+		piani.append({"tratti": tratti, "durata": durata, "ultima": ultima, "ev": gr["ev"]})
+	# poi ogni cavallo corre tutta la sua corsa senza fermarsi: in ogni turno ha lo stesso tempo degli altri,
+	# quindi tutti finiscono il turno insieme e ripartono subito con il successivo
+	var t_inizio := _adesso() + 0.2
+	for h in cavalli:
+		_corri_replay(h.id, piani, t_inizio)
+	var t0 := Time.get_ticks_msec()
+	var totale := 0.0
+	for pi in piani:
+		totale += pi["durata"]
+	while _in_moto.size() and not replay_stop:
+		await get_tree().process_frame
+		if Time.get_ticks_msec() - t0 > (totale + 10.0) * 1000.0:
+			break
 	while _in_moto.size() and not replay_stop:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout
@@ -1079,6 +1080,67 @@ func replay(eventi: Array, ritmo := 1.0) -> void:
 		_bande.visible = true
 	imposta_pov(-1)
 	in_replay = false
+
+## Un cavallo percorre turno dopo turno la sua strada, senza pause. Il tempo è quello dell'orologio: ogni turno
+## comincia e finisce nello stesso istante per tutti i cavalli, anche se lo schermo va a scatti.
+func _corri_replay(cid: int, piani: Array, t_inizio: float) -> void:
+	var h: Cavallo3D = cavalli[cid]
+	_in_moto[cid] = true
+	var s_turno := t_inizio
+	for k in piani.size():
+		var pi: Dictionary = piani[k]
+		if replay_stop:
+			break
+		for e in pi["ev"]:
+			if e["t"] == "z" and not e["fuori"] and e["cid"] == cid:
+				h.imposta(true, false)
+				h.modello.rotation = Vector3.ZERO
+				if int(e.get("torna", -99)) >= 0:
+					h.position = pos_cavallo(cid, e["torna"])
+		var tr: Array = pi["tratti"].get(cid, [])
+		var durata: float = pi["durata"]
+		var fine_turno := s_turno + durata
+		if tr.is_empty():
+			h.galoppa(false)
+			while _adesso() < fine_turno and not replay_stop:
+				await get_tree().process_frame
+		else:
+			h.galoppa(true)
+			# lunghezze progressive dei tratti, per sapere dove si trova il cavallo a ogni istante
+			var cum := [0.0]
+			for sg in tr:
+				cum.append(cum[-1] + (sg[0] as Vector3).distance_to(sg[1]))
+			var L: float = cum[-1]
+			while not replay_stop:
+				var f := clampf((_adesso() - s_turno) / durata, 0.0, 1.0)
+				var dist := f * L
+				var i := 0
+				while i < tr.size() - 1 and cum[i + 1] < dist:
+					i += 1
+				var sg: Array = tr[i]
+				var lt: float = cum[i + 1] - cum[i]
+				h.position = (sg[0] as Vector3).lerp(sg[1], clampf((dist - cum[i]) / maxf(lt, 0.001), 0.0, 1.0))
+				var dir := ((sg[1] as Vector3) - (sg[0] as Vector3)).normalized()
+				if not sg[2]:
+					dir = -dir
+				h.basis = h.basis.slerp(Basis.looking_at(dir, Vector3.UP), minf(1.0, get_process_delta_time() * 7.0)).orthonormalized()
+				if f >= 1.0:
+					break
+				await get_tree().process_frame
+			# chi non si muove nel turno dopo rallenta e si ferma
+			if k + 1 >= piani.size() or not piani[k + 1]["tratti"].has(cid):
+				h.galoppa(false)
+		for e in pi["ev"]:
+			if e["t"] == "z" and e["fuori"] and e["cid"] == cid:
+				h.galoppa(false)
+				h.imposta(true, true)
+				_metti_zoppo(h, e["cella"])
+		s_turno = fine_turno
+	h.galoppa(false)
+	_in_moto.erase(cid)
+
+func _adesso() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 func _lunghezza(tr: Array) -> float:
 	var L := 0.0

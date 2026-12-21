@@ -221,6 +221,12 @@ func _comando(nome: String, valore) -> void:
 					m.cfg["cattiva"] = bool(v)
 				"libera":
 					m.cfg["libera"] = bool(v)
+				"siepi":
+					m.cfg["siepi"] = str(v)
+					m.pista = m.nuova_pista()
+					ip.costruisci(m.pista)
+				"sorpasso":
+					m.cfg["sorpasso"] = str(v)
 				"versione":
 					m.cfg["versione"] = str(v)
 					ui.imposta_opzione("versione", str(v))

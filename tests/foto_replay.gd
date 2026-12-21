@@ -58,7 +58,8 @@ func _init() -> void:
 	await create_timer(2.5).timeout
 	root.get_viewport().get_texture().get_image().save_png(dir + "/3_replay_soggettiva.png")
 	var t0 := Time.get_ticks_msec()
-	while main.ip.in_replay and Time.get_ticks_msec() - t0 < 120000:
+	while main.ip.in_replay and Time.get_ticks_msec() - t0 < 50000:
 		await process_frame
+	print("ancora in moto: ", main.ip._in_moto.keys())
 	print("replay finito da solo: ", not main.ip.in_replay, " in ", (Time.get_ticks_msec() - t0) / 1000.0, " s, mosse ", reg.size())
 	quit()

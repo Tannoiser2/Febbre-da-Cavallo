@@ -19,31 +19,50 @@ vec3 ruota_x(vec3 p, float y0, float z0, float a) {
 	return vec3(p.x, y0 + dy * c - dz * s, z0 + dy * s + dz * c);
 }
 
+// Una zampa: prima si piega il ginocchio (o il garretto), poi tutta la zampa ruota attorno alla spalla (o all'anca)
+vec3 zampa(vec3 p, float m, float y_spalla, float z_spalla, float y_gin, float a, float flex) {
+	if (m <= 0.0) {
+		return p;
+	}
+	float sotto = smoothstep(y_gin + 0.12, y_gin - 0.12, p.y);
+	vec3 q = ruota_x(p, y_gin, z_spalla, flex * sotto);
+	q = ruota_x(q, y_spalla, z_spalla, a);
+	return mix(p, q, m);
+}
+
 void vertex() {
 	vec3 p = VERTEX;
-	float t = TIME * 11.0 + fase;
 	float g = galoppo;
-	float lato = p.x > 0.0 ? 0.0 : 0.7;
-	// zampe anteriori (spalla a y 1.75, z -0.78)
+	// galoppo vero a quattro tempi: posteriore sinistra, posteriore destra, anteriore sinistra, anteriore destra,
+	// poi la fase di sospensione con tutte le zampe raccolte
+	float t = TIME * 9.5 + fase;
+	bool destra = p.x <= 0.0;
+	float off_post = destra ? 0.75 : 0.0;
+	float off_ant = destra ? 2.85 : 2.25;
+	float scalcia = seduto * 0.3 * sin(TIME * 5.0 + (destra ? 2.0 : 0.0) + fase);
+	// zampe anteriori (spalla a y 1.75, z -0.78; ginocchio a y 0.95): in volo l'avambraccio si piega all'indietro
 	float m_ant = (1.0 - smoothstep(0.35, 0.6, abs(p.z + 0.78))) * clamp((1.85 - p.y) / 0.7, 0.0, 1.0);
-	float scalcia = seduto * 0.3 * sin(TIME * 5.0 + lato * 2.0 + fase);
-	float a_ant = g * 0.6 * sin(t + lato) + scalcia;
-	p = mix(p, ruota_x(p, 1.75, -0.78, a_ant * m_ant), step(0.001, m_ant));
-	// zampe posteriori (anca a y 2.0, z 1.6)
+	float ph_a = t - off_ant;
+	float a_ant = g * (0.62 * sin(ph_a) + 0.1) + scalcia;
+	float f_ant = -g * 1.15 * max(0.0, sin(ph_a + 1.3));
+	p = zampa(p, m_ant, 1.75, -0.78, 0.95, a_ant, f_ant);
+	// zampe posteriori (anca a y 2.0, z 1.6; garretto a y 1.05): in volo il garretto si piega in avanti
 	float m_post = (1.0 - smoothstep(0.4, 0.65, abs(p.z - 1.6))) * clamp((2.05 - p.y) / 0.8, 0.0, 1.0);
-	float a_post = g * 0.55 * sin(t + 3.14159 + lato) - scalcia;
-	p = mix(p, ruota_x(p, 2.0, 1.6, a_post * m_post), step(0.001, m_post));
-	// testa e collo (attaccatura a y 2.35, z -1.05)
+	float ph_p = t - off_post;
+	float a_post = g * (0.58 * sin(ph_p) - 0.05) - scalcia;
+	float f_post = g * 0.8 * max(0.0, sin(ph_p + 1.1));
+	p = zampa(p, m_post, 2.0, 1.6, 1.05, a_post, f_post);
+	// testa e collo (attaccatura a y 2.35, z -1.05): il collo pompa in avanti e in giù a ogni battuta
 	float m_testa = smoothstep(-0.95, -1.35, p.z) * smoothstep(1.4, 2.0, p.y);
-	float a_testa = -(testa * 0.95) * (1.0 - seduto) + seduto * 0.5 + g * 0.1 * sin(2.0 * t);
+	float a_testa = -(testa * 0.95) * (1.0 - seduto) + seduto * 0.5 + g * (0.16 * sin(t - 2.4) - 0.08);
 	p = mix(p, ruota_x(p, 2.35, -1.05, a_testa * m_testa), step(0.001, m_testa));
-	// coda
+	// coda: ondeggia e col galoppo si alza al vento
 	float m_coda = smoothstep(2.0, 2.45, p.z) * smoothstep(1.9, 2.3, p.y);
-	p.x += m_coda * (0.18 * sin(TIME * 2.0 + fase) + g * 0.25 * sin(t * 0.5));
-	p.y += m_coda * g * 0.15;
-	// il corpo va su e giù col galoppo
-	p.y += g * 0.18 * (0.5 + 0.5 * sin(2.0 * t));
-	p = ruota_x(p, 1.8, 0.0, g * 0.05 * sin(2.0 * t + 1.0));
+	p.x += m_coda * (0.18 * sin(TIME * 2.0 + fase) + g * 0.2 * sin(t * 0.5));
+	p = mix(p, ruota_x(p, 2.2, 2.2, -g * (0.55 + 0.12 * sin(t))), m_coda);
+	// il corpo: un'onda per ogni falcata, si alza nella sospensione e beccheggia (prima il posteriore, poi l'anteriore)
+	p.y += g * (0.12 + 0.16 * sin(t - 1.6));
+	p = ruota_x(p, 1.8, 0.0, g * 0.075 * sin(t - 0.4));
 	// azzoppato: si ribalta sulla schiena (rotazione attorno all'asse lungo) con le zampe in alto
 	float ar = seduto * 3.14159;
 	float yp = 1.2;

@@ -19,7 +19,9 @@ var cfg := {
 	"posta": 10.0,          # euro a testa per corsa (15 con i token)
 	"token_sempre": false,  # (non più nel menu) true: i token sulla pista scattano anche senza pallino verde
 	"corsa_dado": true,     # a volte più dadi e corsa a prenderli
-	"quiz": false,          # al posto della corsa al dado una domanda sul film: chi risponde giusto per primo sceglie un effetto
+	"quiz": false,
+	"siepi": "poche",       # strettoie sui rettilinei: nessuna, poche, normali, molte
+	"sorpasso": "primo",    # "Cavallo davanti": supera solo il primo cavallo davanti, oppure tutta la fila sulla sua corsia          # al posto della corsa al dado una domanda sul film: chi risponde giusto per primo sceglie un effetto
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
 	"versione": "carte",    # "carte" (predefinita) oppure "token"
@@ -125,7 +127,7 @@ func nuova_pista() -> Pista:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		var dritti: int = {2: 2, 4: 3, 6: 4}.get(int(cfg["rettilinei"]), 3)
-		return Pista.a_sorpresa(dritti, rng)
+		return Pista.a_sorpresa(dritti, rng, str(cfg.get("siepi", "poche")))
 	return Pista.new(int(cfg["rettilinei"]), 4)
 
 func prepara_corsa() -> void:
@@ -613,6 +615,7 @@ func esegui_mossa(uid: String, faccia: Dictionary) -> void:
 				if not dest.has(x):
 					dest.append(x)
 		ant[str(k)] = mappa_caselle(dest, cavalli[k]["cella"], k, mm.has("avanti") and mm["avanti"]["traguardo"])
+	_pianifica_bot(uid, n, e, validi)
 	var cid: int = await chiedi_cavallo(uid, tit, validi, "muovi", {"anteprime": ant})
 	var m := mosse(cid, n, e)
 	var verso := "avanti"
@@ -1162,6 +1165,17 @@ func _supera(uid: String, cid: int, quanti := 1) -> void:
 		var i := mini(quanti, davanti_l.size()) - 1
 		pd = davanti_l[i][0]
 		davanti = davanti_l[i][1]
+		# opzione "tutta la fila": se davanti c'è una fila di cavalli attaccati sulla stessa corsia, li supera tutti
+		if str(cfg.get("sorpasso", "primo")) == "corsia":
+			var ultimo: int = cavalli[davanti]["cella"]
+			var corsia: int = pista.celle[ultimo]["corsia"] if ultimo >= 0 else -1
+			for j in range(i + 1, davanti_l.size()):
+				var cj: int = cavalli[davanti_l[j][1]]["cella"]
+				if cj < 0 or corsia < 0 or pista.celle[cj]["corsia"] != corsia or not pista.passi_avanti(ultimo).has(cj):
+					break
+				ultimo = cj
+				pd = davanti_l[j][0]
+				davanti = davanti_l[j][1]
 	if davanti < 0:
 		await v.dici(Dati.nome(cid) + " è già in testa: niente sorpasso.", "occhiolino")
 		return
@@ -1285,6 +1299,75 @@ func _chiedi(per: Array, tipo: String, titolo: String, opzioni: Array, extra := 
 	return r
 
 ## Scelta automatica (bot, o giocatore che non risponde): un po' di furbizia sui propri talloncini.
+# ------------------------------------------------------------------ strategia dei giocatori finti
+## Quanto vale per un cavallo l'effetto della carta (o del token visibile) su cui si ferma, in caselle
+const VALORE_EFFETTO := {"piu1": 1.0, "piu2": 2.0, "piu3": 3.0, "piu4": 4.0, "meno2": -2.0, "supera": 1.5, "supera2": 3.0,
+	"attiva": 0.3, "riattivato": 0.5, "tre": 0.6, "disattiva": -0.4, "indietro": -2.5, "salta": -0.3, "azzoppato": -6.0}
+var _piano_bot := {}
+
+## Peso di ogni cavallo per un giocatore: positivo se ci ha puntato più della media, negativo altrimenti.
+## Così un finto spinge avanti i suoi cavalli e frena (o azzoppa) quelli degli altri.
+func pesi_cavalli(uid: String) -> Dictionary:
+	var g := trova(uid)
+	var w := {}
+	var tot := 0.0
+	for i in 8:
+		w[i] = 0.0
+	if not g.is_empty() and g.get("pila", -1) >= 0 and g["pila"] < pile.size():
+		for t in pile[g["pila"]]:
+			w[t["c"]] += float(t["q"])
+			tot += float(t["q"])
+	for i in 8:
+		w[i] -= tot / 8.0
+	return w
+
+func _effetto_in(cella: int) -> float:
+	if cella < 0:
+		return 0.0
+	var tc := token_nella_colonna(cella)
+	if tc < 0:
+		return 0.0
+	var ef := ""
+	if carte():
+		ef = Dati.CARTE[int(token[tc])]["giu"]
+	else:
+		ef = str(token[tc])
+	return float(VALORE_EFFETTO.get(ef, 0.0))
+
+## Valore di una casella d'arrivo per un cavallo (in caselle guadagnate, effetto compreso)
+func _guadagno(cid: int, da: int, dest: int, avanti: bool) -> float:
+	if dest == Pista.TRAGUARDO:
+		return 100.0
+	var g := (pista.progresso(dest) - pista.progresso(da)) / Pista.LUNG_FILA
+	if avanti:
+		g += _effetto_in(dest)
+	return g
+
+## Sceglie in anticipo la mossa migliore (cavallo, verso, casella) per chi deve muovere: la usa solo se a muovere
+## è un finto (o se il tempo scade). Ai cavalli su cui ha puntato fa fare più strada possibile; quelli degli altri
+## li manda indietro se può, li fa finire su carte cattive (azzoppato!) o li fa avanzare il meno possibile.
+func _pianifica_bot(uid: String, n: int, e: bool, validi: Array) -> void:
+	var w := pesi_cavalli(uid)
+	var meglio := -INF
+	var piano := {}
+	for cid in validi:
+		var da: int = cavalli[cid]["cella"]
+		var mm := mosse(cid, n, e)
+		for verso in mm:
+			var dd: Dictionary = mm[verso]
+			var dests: Array = dd["celle"].duplicate()
+			if dd.get("traguardo", false):
+				dests.append(Pista.TRAGUARDO)
+			for dest in dests:
+				var gu := _guadagno(cid, da, dest, verso == "avanti")
+				# un peso piccolo anche per i cavalli "neutri": meglio non regalare strada a nessuno
+				var peso: float = w[cid] if absf(w[cid]) > 0.01 else -0.2
+				var punti := peso * gu + randf() * 0.3
+				if punti > meglio:
+					meglio = punti
+					piano = {"cid": cid, "verso": verso, "dest": dest}
+	_piano_bot[uid] = piano
+
 func scelta_automatica(d: Dictionary, uid: String):
 	var ok := []
 	for o in d["opzioni"]:
@@ -1304,7 +1387,11 @@ func scelta_automatica(d: Dictionary, uid: String):
 			# i finti rispondono giusto un po' più della metà delle volte
 			return _quiz_giusta if randf() < 0.55 else (_quiz_giusta + 1 + randi() % 3) % 4
 		"premio_quiz":
-			for pref in ["muovi", "supera", "attiva", "disattiva"]:
+			# se ha un suo cavallo da spingere lo muove; altrimenti manda a riposare un cavallo degli altri
+			var w4 := pesi_cavalli(uid)
+			var suoi := cavalli.filter(func(c): return c["attivo"] and not c["zoppo"] and w4[c["id"]] > 0)
+			var prefs := ["muovi", "supera", "disattiva", "attiva"] if suoi.size() else ["disattiva", "attiva", "muovi", "supera"]
+			for pref in prefs:
 				for o in ok:
 					if o["k"] == pref:
 						return pref
@@ -1314,16 +1401,44 @@ func scelta_automatica(d: Dictionary, uid: String):
 			for i in QUOTE_LIBERE:
 				q[preferiti[randi() % 3] if randf() < 0.8 else randi() % 8] += 1
 			return ",".join(q.map(func(x): return str(x)))
-		"muovi", "attiva", "tre":
-			ok.sort_custom(func(a, b): return valore[int(a["k"])] > valore[int(b["k"])])
-			if randf() < 0.75:
-				return ok[0]["k"]
+		"muovi":
+			var pb: Dictionary = _piano_bot.get(uid, {})
+			for o in ok:
+				if pb.size() and int(o["k"]) == pb["cid"]:
+					return o["k"]
+			var w0 := pesi_cavalli(uid)
+			ok.sort_custom(func(a, b): return w0[int(a["k"])] > w0[int(b["k"])])
+			return ok[0]["k"]
+		"attiva", "tre", "supera", "paga_quota":
+			var w1 := pesi_cavalli(uid)
+			ok.sort_custom(func(a, b): return w1[int(a["k"])] > w1[int(b["k"])])
+			return ok[0]["k"]
 		"disattiva":
-			ok.sort_custom(func(a, b): return valore[int(a["k"])] < valore[int(b["k"])])
+			# a riposo il cavallo degli altri più avanti
+			var w2 := pesi_cavalli(uid)
+			ok.sort_custom(func(a, b):
+				var ca: Dictionary = cavalli[int(a["k"])]
+				var cb: Dictionary = cavalli[int(b["k"])]
+				return w2[int(a["k"])] * 10.0 - pista.progresso(ca["cella"]) < w2[int(b["k"])] * 10.0 - pista.progresso(cb["cella"]))
 			return ok[0]["k"]
 		"verso":
 			var cid: int = d.get("cavallo", 0)
-			return "avanti" if valore[cid] > 0 or randf() < 0.3 else "indietro"
+			var pv: Dictionary = _piano_bot.get(uid, {})
+			if pv.size() and pv["cid"] == cid:
+				return pv["verso"]
+			return "avanti" if pesi_cavalli(uid)[cid] > 0 else "indietro"
+		"casella":
+			var cid2: int = d.get("cavallo", -1)
+			var pc: Dictionary = _piano_bot.get(uid, {})
+			for o in ok:
+				if pc.size() and pc["cid"] == cid2 and int(o["k"]) == int(pc["dest"]):
+					return o["k"]
+			if cid2 >= 0:
+				var w3 := pesi_cavalli(uid)
+				var da3: int = cavalli[cid2]["cella"]
+				var peso3: float = w3[cid2] if absf(w3[cid2]) > 0.01 else -0.2
+				ok.sort_custom(func(a, b): return peso3 * _guadagno(cid2, da3, int(a["k"]), true) > peso3 * _guadagno(cid2, da3, int(b["k"]), true))
+				return ok[0]["k"]
 		"prendi":
 			ok.sort_custom(func(a, b): return int(a["n"]) + (0.5 if a.get("v", false) else 0.0) + (0.3 if a.get("e", false) else 0.0) > int(b["n"]) + (0.5 if b.get("v", false) else 0.0) + (0.3 if b.get("e", false) else 0.0))
 			return ok[0]["k"]

@@ -4,7 +4,7 @@ extends RefCounted
 ## Unità: 1 = 1 cm, come i pezzi stampati.
 ## Pezzi:
 ##   "R"    rettilineo, 3 corsie per 3 file (la versione con i token usa file_per_tratto = 4)
-##   "S"    strettoia: come il rettilineo ma la corsia interna è siepe (2 corsie)
+##   "S"    strettoia: come il rettilineo ma la corsia esterna è siepe (2 corsie): la corsia interna resta sempre libera
 ##   "C45"  curva di 45 gradi, caselle 1, 1, 2 (dalla corsia interna all'esterna)
 ##   "C90"  curva di 90 gradi, caselle 1, 2, 3
 ##   "C180" curva di 180 gradi, caselle 2, 3, 4
@@ -53,16 +53,20 @@ func _init(rettilinei: int = 4, file_tratto := 4, pz := []) -> void:
 
 ## Una pista a sorpresa con i pezzi nuovi: due lati con "dritti" pezzi dritti (qualche strettoia)
 ## e le due testate fatte in modi diversi (180, 90+90, 90+45+45, 45+90+45...).
-static func a_sorpresa(dritti: int, rng: RandomNumberGenerator) -> Pista:
+## siepi: "nessuna", "poche" (una strettoia su un lato solo), "normali" (una per lato), "molte" (due per lato)
+static func a_sorpresa(dritti: int, rng: RandomNumberGenerator, siepi := "normali") -> Pista:
 	var testate := [["C180"], ["C90", "C90"], ["C90", "C45", "C45"], ["C45", "C45", "C90"], ["C45", "C90", "C45"], ["C45", "C45", "C45", "C45"]]
 	var pz := []
 	for lato_i in 2:
 		var lato_p := []
 		for i in dritti:
 			lato_p.append("R")
-		# una strettoia per lato (mai il primo pezzo: lì c'è la partenza)
-		if dritti >= 2:
-			lato_p[rng.randi_range(1, dritti - 1)] = "S"
+		# strettoie sui rettilinei (mai il primo pezzo: lì c'è la partenza)
+		var quante: int = {"nessuna": 0, "poche": 1 if lato_i == rng.randi() % 2 else 0, "normali": 1, "molte": 2}.get(siepi, 1)
+		var posti := range(1, dritti)
+		posti.shuffle()
+		for k in mini(quante, posti.size()):
+			lato_p[posti[k]] = "S"
 		pz.append_array(lato_p)
 		pz.append_array(testate[rng.randi() % testate.size()])
 	return Pista.new(0, 3, pz)
@@ -116,7 +120,7 @@ func _costruisci() -> void:
 			for j in nf:
 				var fila := []
 				for l in CORSIE:
-					if sg["pezzo"] == "S" and l == 0:
+					if sg["pezzo"] == "S" and l == CORSIE - 1:
 						continue
 					var id := _nuova_cella(l, "r", sg["s0"] + j * LUNG_FILA, sg["s0"] + (j + 1) * LUNG_FILA, file.size(), si)
 					fila.append(id)
@@ -245,9 +249,12 @@ func passi_avanti(id: int) -> Array:
 		return [n]
 	# la corsia finisce (strettoia): si passa nella corsia accanto
 	var l: int = celle[id]["corsia"]
-	for c in corsie[l + 1] if l + 1 < CORSIE else []:
-		if absf(celle[c]["s0"] - celle[id]["s1"]) < 0.05:
-			return [c]
+	for l2 in [l - 1, l + 1]:
+		if l2 < 0 or l2 >= CORSIE:
+			continue
+		for c in corsie[l2]:
+			if absf(celle[c]["s0"] - celle[id]["s1"]) < 0.05:
+				return [c]
 	return []
 
 func passi_indietro(id: int) -> Array:
@@ -262,9 +269,12 @@ func passi_indietro(id: int) -> Array:
 	if p >= 0:
 		return [p]
 	var l: int = celle[id]["corsia"]
-	for c in corsie[l + 1] if l + 1 < CORSIE else []:
-		if absf(celle[c]["s1"] - celle[id]["s0"]) < 0.05:
-			return [c]
+	for l2 in [l - 1, l + 1]:
+		if l2 < 0 or l2 >= CORSIE:
+			continue
+		for c in corsie[l2]:
+			if absf(celle[c]["s1"] - celle[id]["s0"]) < 0.05:
+				return [c]
 	return []
 
 ## Caselle raggiungibili con esattamente n passi (avanti o indietro), senza fermarsi su caselle occupate.
