@@ -127,11 +127,19 @@ function creaAvatar() {
   avBox = document.createElement('div');
   avBox.id = 'cronistaWeb';
   avBox.style.cssText = 'position:fixed;pointer-events:none;z-index:4;display:none;transform-origin:50% 100%;';
+  // la figura ha le proporzioni delle pose (768 x 960) ed è appoggiata in basso al centro del posto del commentatore
+  const fig = document.createElement('div');
+  fig.style.cssText = 'position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:768/960;max-width:100%;transform:translateX(-50%);';
+  avBox.appendChild(fig);
   for (const cls of ['fisso', 'anim']) {
     const i = document.createElement('img');
     i.alt = '';
-    i.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px #0008);';
-    avBox.appendChild(i);
+    // le animazioni hanno più margine intorno: come in Mercante in Fiera si ingrandiscono e si spostano
+    // in modo che il personaggio combaci con la posa ferma (stessa grandezza, stesso posto)
+    i.style.cssText = cls === 'fisso'
+      ? 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px #0008);'
+      : 'position:absolute;left:-17.57%;top:-19.64%;width:135.27%;height:135.16%;max-width:none;display:none;filter:drop-shadow(0 10px 14px #0008);';
+    fig.appendChild(i);
     if (cls === 'fisso') avFisso = i; else avAnim = i;
   }
   document.body.appendChild(avBox);
