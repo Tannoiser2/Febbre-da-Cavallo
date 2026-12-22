@@ -827,9 +827,34 @@ func posa_tex(p: String) -> Texture2D:
 		pose[p] = load("res://assets/avatar/%s.webp" % p)
 	return pose[p]
 
+## Sul web il commentatore lo disegna la pagina (con le animazioni); qui resta trasparente ma tiene il posto
+var rete_web = null
+var _posa := "saluta"
+var _avatar_inviato := ""
+var _salta := false
+
+func usa_avatar_web(r) -> void:
+	rete_web = r
+	avatar.self_modulate.a = 0.0
+
+func _process(_d: float) -> void:
+	if rete_web == null:
+		return
+	var xf := get_viewport().get_final_transform()
+	var gr := avatar.get_global_rect()
+	var r := Rect2(xf * gr.position, gr.size * xf.get_scale())
+	var vis := avatar.is_visible_in_tree()
+	var chiave := "%s|%d|%d|%d|%d|%s" % [_posa, r.position.x, r.position.y, r.size.x, r.size.y, vis]
+	if chiave != _avatar_inviato or _salta:
+		_avatar_inviato = chiave
+		rete_web.avatar(_posa, r, vis, _salta)
+		_salta = false
+
 func parla(testo: String, posa: String) -> void:
 	var tx := posa_tex(posa)
 	avatar.texture = tx if tx else posa_tex("parla")
+	_posa = posa if tx else "parla"
+	_salta = true
 	fumetto.visible = testo != "" and not sala.visible
 	testo_fumetto.text = testo
 	# fumetto stretto sopra la testa del cronista: il testo va a capo e non copre la pista

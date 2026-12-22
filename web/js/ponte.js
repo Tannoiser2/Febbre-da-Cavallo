@@ -80,6 +80,8 @@ window.FR = {
   voce(v) { setVoce(!!v); },
   sblocca() { sbloccaAudio(); caricaEffetti(); },
   effetti(v) { setEffetti(!!v); if (v) caricaEffetti(); },
+  // il commentatore animato: posa, rettangolo in pixel della finestra di Godot, visibile, piccolo salto quando parla
+  avatar(posa, x, y, w, h, vis, salta) { mostraAvatar(posa, x, y, w, h, vis, salta); },
   // colonna sonora in loop (si abbassa quando parla il cronista)
   musica(v) {
     try {
@@ -110,3 +112,92 @@ window.FR = {
   salva(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* ok */ } },
   carica(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
 };
+
+
+// ------------------------------------------------------------------ commentatore animato
+// Come il banditore di Mercante in Fiera: le pose con un'animazione (video di Kling scontornati, WebP animati
+// trasparenti in avatar/anim/) si muovono; le altre usano l'animazione di una posa simile o restano ferme.
+const ANIMATE = ['martello', 'parla', 'occhiolino', 'saluta', 'festeggia', 'conta1', 'sussurra', 'triste', 'sorpreso', 'soldi',
+  'carta', 'mercato', 'busta', 'pensa', 'indica', 'ride'];
+const ANIM_SIMILE = { conta2: 'conta1', conta3: 'conta1', triste_b: 'triste', carta_b: 'carta', indica_b: 'indica', attesa: null };
+const animPronte = {};
+let avBox = null, avFisso = null, avAnim = null, avPosa = '', avAttesa = null, avCiglia = null;
+
+function creaAvatar() {
+  avBox = document.createElement('div');
+  avBox.id = 'cronistaWeb';
+  avBox.style.cssText = 'position:fixed;pointer-events:none;z-index:4;display:none;transform-origin:50% 100%;';
+  for (const cls of ['fisso', 'anim']) {
+    const i = document.createElement('img');
+    i.alt = '';
+    i.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px #0008);';
+    avBox.appendChild(i);
+    if (cls === 'fisso') avFisso = i; else avAnim = i;
+  }
+  document.body.appendChild(avBox);
+  const st = document.createElement('style');
+  st.textContent = '@keyframes cronSalta{30%{transform:translateY(-12px) scale(1.02)}}#cronistaWeb.salta{animation:cronSalta .45s ease-out}';
+  document.head.appendChild(st);
+  // le animazioni si scaricano in sottofondo, una alla volta, così non rallentano l'avvio
+  const coda = [...ANIMATE];
+  const prossima = () => {
+    const p = coda.shift();
+    if (!p) return;
+    const i = new Image();
+    i.onload = () => { animPronte[p] = true; if (avPosa && (avPosa === p || ANIM_SIMILE[avPosa] === p)) mettiPosa(avPosa, true); setTimeout(prossima, 80); };
+    i.onerror = () => setTimeout(prossima, 80);
+    i.src = `avatar/anim/${p}.webp`;
+  };
+  setTimeout(prossima, 2500);
+}
+
+function mettiPosa(nome, forza = false) {
+  if (nome === avPosa && !forza) return;
+  avPosa = nome;
+  clearInterval(avCiglia);
+  const an = ANIMATE.includes(nome) ? nome : ANIM_SIMILE[nome];
+  avFisso.onerror = () => { avFisso.onerror = null; avFisso.src = 'avatar/parla.webp'; };
+  avFisso.src = `avatar/${nome}.webp`;
+  if (an && animPronte[an]) {
+    if (avAnim.dataset.n !== an) { avAnim.src = `avatar/anim/${an}.webp`; avAnim.dataset.n = an; }
+    avAnim.style.display = 'block';
+    avFisso.style.visibility = 'hidden';
+  } else {
+    avAnim.style.display = 'none';
+    avFisso.style.visibility = 'visible';
+  }
+}
+
+// quando non parla da un po', aspetta a braccia conserte: ogni tanto sbatte le ciglia o inclina la testa
+function attesa() {
+  mettiPosa('attesa');
+  let t = 0;
+  clearInterval(avCiglia);
+  avCiglia = setInterval(() => {
+    t++;
+    if (t % 7 === 3) { avFisso.src = 'avatar/attesa_occhi.webp'; setTimeout(() => { if (avPosa === 'attesa') avFisso.src = 'avatar/attesa.webp'; }, 160); }
+    else if (t % 11 === 6) avFisso.src = 'avatar/attesa_b.webp';
+    else if (t % 11 === 9) avFisso.src = 'avatar/attesa.webp';
+  }, 700);
+}
+
+function mostraAvatar(posa, x, y, w, h, vis, salta) {
+  if (!avBox) creaAvatar();
+  const cv = document.querySelector('canvas');
+  if (!cv || !vis || w < 2) { avBox.style.display = 'none'; return; }
+  const r = cv.getBoundingClientRect();
+  const k = r.width / (cv.width || r.width);
+  avBox.style.display = 'block';
+  avBox.style.left = r.left + x * k + 'px';
+  avBox.style.top = r.top + y * k + 'px';
+  avBox.style.width = w * k + 'px';
+  avBox.style.height = h * k + 'px';
+  if (salta) {
+    mettiPosa(posa, avPosa === 'attesa');
+    avBox.classList.remove('salta'); void avBox.offsetWidth; avBox.classList.add('salta');
+    clearTimeout(avAttesa);
+    avAttesa = setTimeout(attesa, 9000);
+  } else if (posa !== avPosa && avPosa !== 'attesa') {
+    mettiPosa(posa);
+  }
+}

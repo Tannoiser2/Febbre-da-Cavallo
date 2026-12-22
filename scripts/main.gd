@@ -58,6 +58,8 @@ func _ready() -> void:
 	m.pista = m.nuova_pista()
 	ip.costruisci(m.pista)
 	ui.anteprima_pista(m.pista)
+	if OS.has_feature("web") and rete.fr:
+		ui.usa_avatar_web(rete)
 	ui.mostra_opzioni_versione(m.cfg["versione"])
 	musica_attiva = rete.carica("fdc_musica") != "no"
 	ui.bt_musica.text = "Musica: " + ("sì" if musica_attiva else "no")

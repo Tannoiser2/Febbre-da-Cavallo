@@ -110,6 +110,14 @@ attivi a quando si riattivano) tutti i cavalli corrono insieme, nello stesso tem
 turno, quindi chi ha fatto più caselle (o si è mosso due volte perché riattivato) va più veloce. Dalla barra in basso si sceglie la vista: **Dall'alto** oppure in soggettiva da uno degli otto
 cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla tabella dei risultati.
 
+## Il commentatore animato
+
+Sulla TV il commentatore è animato come il banditore di Mercante in Fiera: le pose con un'animazione (16 video di
+Kling scontornati, WebP animati trasparenti in `web/avatar/anim/`) si muovono, le altre usano l'animazione di una
+posa simile o restano ferme; quando non parla aspetta a braccia conserte, sbatte le ciglia e inclina la testa. Le
+animazioni si scaricano in sottofondo dopo l'avvio: finché non sono pronte si vede la posa ferma. È un'immagine
+della pagina sopra il gioco, messa dove Godot tiene il posto del commentatore.
+
 ## La pagina iniziale
 
 All'apertura la TV mostra una pagina a tutto schermo: a sinistra QR, codice e giocatori; a destra due fasce

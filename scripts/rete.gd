@@ -72,6 +72,12 @@ func velocita_voce(x: float) -> void:
 	if fr:
 		fr.velocitaVoce(x)
 
+## Il commentatore animato (WebP animati, come il banditore di Mercante in Fiera) è un'immagine della pagina,
+## sopra il gioco: qui si dice quale posa mostrare e dove (in pixel della finestra).
+func avatar(posa: String, r: Rect2, visibile: bool, salta: bool) -> void:
+	if fr:
+		fr.avatar(posa, r.position.x, r.position.y, r.size.x, r.size.y, visibile, salta)
+
 func effetti(si: bool) -> void:
 	if fr:
 		fr.effetti(si)

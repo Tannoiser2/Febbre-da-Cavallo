@@ -9,7 +9,7 @@ mkdir -p build/web
 $GODOT --headless --path . --import >/dev/null 2>&1 || true
 $GODOT --headless --path . --export-release "Web" build/web/index.html
 test -f build/web/index.pck
-cp -r web/telefono.html web/js web/css web/font web/img web/audio build/web/
+cp -r web/telefono.html web/js web/css web/font web/img web/audio web/avatar build/web/
 # numero di versione (data e ora) per non far usare al browser i file vecchi
 V=$(date -u +%Y%m%d%H%M)
 sed -i "s/__VERSIONE__/$V/g" build/web/index.html
