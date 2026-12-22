@@ -428,6 +428,8 @@ func _crea_qr_mini() -> void:
 	qr_codice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(qr_codice)
 	comandi.resized.connect(_posa_qr)
+	# quando compare o sparisce un tasto (Decidi tu) il fumetto si risistema
+	comandi.resized.connect(func(): if fumetto and fumetto.visible: _posiziona_fumetto())
 	_posa_qr()
 
 func _posa_qr() -> void:
@@ -884,8 +886,14 @@ func parla(testo: String, posa: String) -> void:
 func _posiziona_fumetto() -> void:
 	fumetto.reset_size()
 	var vp := get_viewport_rect().size
-	var testa := vp.y + avatar.offset_top + 30.0
-	fumetto.position = Vector2(16, testa - fumetto.size.y)
+	# il fumetto sta tutto sopra la testa: le animazioni del cronista (cappello, braccia alzate) salgono un po'
+	# oltre la posa ferma e, essendo disegnate sopra il gioco, coprirebbero il testo
+	var testa := vp.y + avatar.offset_top - 24.0
+	var x := 16.0
+	# se così tocca la colonna dei tasti in alto a sinistra, si sposta alla loro destra
+	if comandi and comandi.visible and testa - fumetto.size.y < comandi.position.y + comandi.size.y + 8.0:
+		x = comandi.position.x + comandi.size.x + 14.0
+	fumetto.position = Vector2(x, testa - fumetto.size.y)
 
 func zitto() -> void:
 	fumetto.visible = false
