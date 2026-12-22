@@ -21,7 +21,8 @@ var cfg := {
 	"corsa_dado": true,     # a volte più dadi e corsa a prenderli
 	"quiz": false,
 	"siepi": "poche",
-	"corsia_extra": false,  # una corsia interna in più (nelle curve una casella sola)       # strettoie sui rettilinei: nessuna, poche, normali, molte
+	"corsia_extra": false,
+	"curve": "sorpresa",     # tipo delle curve: sorpresa, C180, C90, miste, C45  # una corsia interna in più (nelle curve una casella sola)       # strettoie sui rettilinei: nessuna, poche, normali, molte
 	"sorpasso": "primo",    # "Cavallo davanti": supera solo il primo cavallo davanti, oppure tutta la fila sulla sua corsia          # al posto della corsa al dado una domanda sul film: chi risponde giusto per primo sceglie un effetto
 	"cattiva": false,       # effetto multiplo: se un token porta il cavallo su un altro token, scatta anche quello
 	"sacchetto": {},        # quanti token di ogni tipo (vuoto = quelli del gioco)
@@ -129,7 +130,7 @@ func nuova_pista() -> Pista:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		var dritti: int = {2: 2, 4: 3, 6: 4}.get(int(cfg["rettilinei"]), 3)
-		return Pista.a_sorpresa(dritti, rng, str(cfg.get("siepi", "poche")))
+		return Pista.a_sorpresa(dritti, rng, str(cfg.get("siepi", "poche")), str(cfg.get("curve", "sorpresa")))
 	return Pista.new(int(cfg["rettilinei"]), 4)
 
 func prepara_corsa() -> void:

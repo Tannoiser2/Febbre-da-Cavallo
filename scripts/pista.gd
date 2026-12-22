@@ -74,8 +74,11 @@ func _init(rettilinei: int = 4, file_tratto := 4, pz := []) -> void:
 ## Una pista a sorpresa con i pezzi nuovi: due lati con "dritti" pezzi dritti (qualche strettoia)
 ## e le due testate fatte in modi diversi (180, 90+90, 90+45+45, 45+90+45...).
 ## siepi: "nessuna", "poche" (una strettoia su un lato solo), "normali" (una per lato), "molte" (due per lato)
-static func a_sorpresa(dritti: int, rng: RandomNumberGenerator, siepi := "normali") -> Pista:
+## curve: "sorpresa" (ogni testata a caso), "C180" (una curva da 180), "C90" (due da 90), "miste" (90 e due da 45),
+## "C45" (quattro da 45)
+static func a_sorpresa(dritti: int, rng: RandomNumberGenerator, siepi := "normali", curve := "sorpresa") -> Pista:
 	var testate := [["C180"], ["C90", "C90"], ["C90", "C45", "C45"], ["C45", "C45", "C90"], ["C45", "C90", "C45"], ["C45", "C45", "C45", "C45"]]
+	var scelte: Array = {"C180": [0], "C90": [1], "miste": [2, 3, 4], "C45": [5]}.get(curve, range(testate.size()))
 	var pz := []
 	for lato_i in 2:
 		var lato_p := []
@@ -89,7 +92,7 @@ static func a_sorpresa(dritti: int, rng: RandomNumberGenerator, siepi := "normal
 			# la siepe sta su una corsia a caso: interna, centrale o esterna
 			lato_p[posti[k]] = "S%d" % rng.randi_range(0, CORSIE - 1)
 		pz.append_array(lato_p)
-		pz.append_array(testate[rng.randi() % testate.size()])
+		pz.append_array(testate[scelte[rng.randi() % scelte.size()]])
 	return Pista.new(0, 3, pz)
 
 # ------------------------------------------------------------------ costruzione

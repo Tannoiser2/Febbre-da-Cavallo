@@ -112,9 +112,12 @@ cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla 
 
 ## La pagina iniziale
 
-All'apertura la TV mostra una pagina a tutto schermo in tre colonne: QR, codice e giocatori; la pista (versione,
-lunghezza, siepi, corsie) con l'**anteprima** vista dall'alto e il tasto **Un'altra pista**; le regole della casa e
-**NUOVA CORSA!**. La **posta** si sceglie tra i valori pronti oppure scrivendo la cifra (o con + e -).
+All'apertura la TV mostra una pagina a tutto schermo: a sinistra QR, codice e giocatori; a destra due fasce
+orizzontali, **la pista** (versione, lunghezza, corsie, tipo di curve, siepi, con l'**anteprima** vista dall'alto,
+**Un'altra pista** e le carte del mazzo) e **le regole della casa** (posta, corsa al dado o quiz, puntate, effetto
+multiplo, cavallo davanti, velocità) con **NUOVA CORSA!**. Ogni scelta è un'illustrazione da toccare (disegnate da
+`tools/illustrazioni_menu.py`). Le **curve** si scelgono: a sorpresa, una da 180, due da 90, miste (90 e due da 45)
+o quattro da 45. La **posta** si sceglie tra i valori pronti oppure scrivendo la cifra (o con + e -).
 
 ## Siepi, sorpasso e giocatori finti
 

@@ -210,6 +210,11 @@ func _comando(nome: String, valore) -> void:
 				"posta":
 					m.cfg["posta"] = float(v)
 					ui.imposta_opzione("posta", float(v))
+				"curve":
+					m.cfg["curve"] = str(v)
+					m.pista = m.nuova_pista()
+					ip.costruisci(m.pista)
+					ui.anteprima_pista(m.pista)
 				"corsia_extra":
 					m.cfg["corsia_extra"] = bool(v)
 					m.pista = m.nuova_pista()

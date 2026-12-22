@@ -59,6 +59,7 @@ func _init() -> void:
 		m.cfg["siepi"] = ["nessuna", "poche", "normali", "molte"][i % 4]
 		m.cfg["sorpasso"] = "corsia" if i % 3 == 0 else "primo"
 		m.cfg["corsia_extra"] = i % 4 == 1
+		m.cfg["curve"] = ["sorpresa", "C180", "C90", "miste", "C45"][i % 5]
 		m.cfg["posta"] = 10.0
 		if i % 5 == 0:
 			m.cfg["sacchetto"] = {"piu3": 4, "indietro": 4, "tre": 3, "azzoppato": 3, "allarme": 0}
