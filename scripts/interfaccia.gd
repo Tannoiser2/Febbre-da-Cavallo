@@ -37,6 +37,8 @@ var bt_decidi: Button
 var bt_voce: Button
 var bt_musica: Button
 var bt_effetti: Button
+var bt_menu: Button
+var conferma_box: Control
 var bt_dispo: Button
 var disposizione := "destra"   # "destra": ritratti in colonna a destra; "sotto": in fila in basso
 var sala: Control
@@ -188,6 +190,10 @@ func _crea_comandi() -> void:
 	bt_effetti = bottone("Effetti: sì", 22, Color("#3d5a80"))
 	bt_effetti.pressed.connect(func(): comando.emit("effetti", null))
 	comandi.add_child(bt_effetti)
+	bt_menu = bottone("Torna al menu", 22, Color("#8a2a2a"))
+	bt_menu.pressed.connect(func(): comando.emit("menu", null))
+	bt_menu.visible = false
+	comandi.add_child(bt_menu)
 	bt_dispo = bottone("Ritratti: a destra", 22, Color("#3d5a80"))
 	bt_dispo.pressed.connect(func(): comando.emit("disposizione", null))
 	comandi.add_child(bt_dispo)
@@ -843,7 +849,7 @@ func _process(_d: float) -> void:
 	var xf := get_viewport().get_final_transform()
 	var gr := avatar.get_global_rect()
 	var r := Rect2(xf * gr.position, gr.size * xf.get_scale())
-	var vis := avatar.is_visible_in_tree()
+	var vis := avatar.is_visible_in_tree() and not is_instance_valid(conferma_box)
 	var chiave := "%s|%d|%d|%d|%d|%s" % [_posa, r.position.x, r.position.y, r.size.x, r.size.y, vis]
 	if chiave != _avatar_inviato or _salta:
 		_avatar_inviato = chiave
@@ -1428,8 +1434,47 @@ func imposta_opzione(chiave: String, valore) -> void:
 	if chiave == "posta" and posta_campo and not posta_campo.has_focus():
 		posta_campo.text = _euro_breve(float(valore))
 
+## Finestra di conferma per tornare al menu durante la corsa
+func chiedi_menu() -> void:
+	if is_instance_valid(conferma_box):
+		return
+	conferma_box = ColorRect.new()
+	(conferma_box as ColorRect).color = Color(0, 0, 0, 0.55)
+	conferma_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(conferma_box)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	conferma_box.add_child(c)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", stile(CREMA, ROSSO, 26, 7))
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 18)
+	p.add_child(v)
+	var t := etichetta("TORNARE AL MENU?", f_titolo, 48, ROSSO)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var d := etichetta("La corsa resta salvata all'ultimo turno: dal menu si può riprendere con RIPRENDI.", f_testo, 28, SCURO)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(620, 0)
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(d)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 24)
+	v.add_child(h)
+	var si := bottone("Sì, torna al menu", 32, Color("#8a2a2a"))
+	si.pressed.connect(func(): comando.emit("menu_si", null))
+	h.add_child(si)
+	var no := bottone("No, continua", 32, Color("#1d7a3a"))
+	no.pressed.connect(func():
+		conferma_box.queue_free()
+		conferma_box = null)
+	h.add_child(no)
+
 func mostra_sala(si: bool) -> void:
 	sala.visible = si
+	bt_menu.visible = not si
 	avatar.visible = not si
 	qr_box.visible = not si and qr_mini.texture != null
 	if si:

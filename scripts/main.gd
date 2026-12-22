@@ -268,6 +268,14 @@ func _comando(nome: String, valore) -> void:
 			vista.voce_attiva = not vista.voce_attiva
 			rete.voce(vista.voce_attiva)
 			ui.bt_voce.text = "Voce: " + ("sì" if vista.voce_attiva else "no")
+		"menu":
+			ui.chiedi_menu()
+		"menu_si":
+			# la corsa è già salvata all'ultimo turno: si riapre la TV, che mostra il menu con RIPRENDI
+			if rete.web:
+				JavaScriptBridge.eval("location.reload()")
+			else:
+				get_tree().reload_current_scene()
 		"effetti":
 			effetti_attivi = not effetti_attivi
 			rete.effetti(effetti_attivi)

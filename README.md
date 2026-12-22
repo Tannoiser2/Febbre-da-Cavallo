@@ -183,7 +183,7 @@ numero di quote puntate sul cavallo vincente, e ognuno prende in proporzione all
 ## Comandi sulla TV
 
 In alto a sinistra: **Schermo intero**, **Voce sì/no**, **Musica sì/no** (la sigla del film in loop, che si abbassa
-quando parla il cronista), **Effetti sì/no** (galoppo, nitriti, folla che esulta quando un cavallo passa in testa
+quando parla il cronista), **Torna al menu** (durante la corsa, con conferma: la corsa resta salvata all'ultimo turno e dal menu si riprende con RIPRENDI), **Effetti sì/no** (galoppo, nitriti, folla che esulta quando un cavallo passa in testa
 o fa tre o più caselle e all'arrivo, qualche nitrito ogni tanto, tonfo del cavallo azzoppato; sono suoni sintetizzati da `tools/sintesi_effetti.py`), **Ritratti: a destra / in basso** (cambia al volo la disposizione dello schermo), **Decidi tu** (se qualcuno si è addormentato: la TV
 sceglie al suo posto; lo fa comunque da sola dopo 90 secondi, 25 nella corsa al dado). Se la TV si ricarica,
 nella sala d'attesa compare **Riprendi la corsa interrotta** accanto a **Nuova corsa!**: si riparte dall'ultimo
