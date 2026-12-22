@@ -117,9 +117,13 @@ window.FR = {
 // ------------------------------------------------------------------ commentatore animato
 // Come il banditore di Mercante in Fiera: le pose con un'animazione (video di Kling scontornati, WebP animati
 // trasparenti in avatar/anim/) si muovono; le altre usano l'animazione di una posa simile o restano ferme.
-const ANIMATE = ['martello', 'parla', 'occhiolino', 'saluta', 'festeggia', 'conta1', 'sussurra', 'triste', 'sorpreso', 'soldi',
-  'carta', 'mercato', 'busta', 'pensa', 'indica', 'ride'];
-const ANIM_SIMILE = { conta2: 'conta1', conta3: 'conta1', triste_b: 'triste', carta_b: 'carta', indica_b: 'indica', attesa: null };
+// in ordine di caricamento: prima le pose che si vedono più spesso
+const ANIMATE = ['parla', 'attesa', 'indica', 'saluta', 'sorpreso', 'ride', 'festeggia', 'triste', 'pensa', 'occhiolino', 'sussurra',
+  'soldi', 'busta', 'carta', 'tensione', 'rullo', 'campanella', 'megafono', 'wow', 'applaude', 'mercato', 'abbraccio', 'occhiolino_b',
+  'disperato', 'lacrima', 'lente', 'orecchio', 'affare', 'trofeo', 'brindisi', 'soldi_pioggia', 'busta_premio', 'pergamena',
+  'sacco_aperto', 'inchino', 'stretta', 'orologio', 'sbadiglio', 'pausa', 'conta1', 'martello'];
+const ANIM_SIMILE = { conta2: 'conta1', conta3: 'conta1', triste_b: 'triste', carta_b: 'carta', indica_b: 'indica',
+  parla_b: 'parla', parla_c: 'parla', attesa_b: 'attesa', attesa_occhi: 'attesa', pensieroso: 'pensa' };
 const animPronte = {};
 let avBox = null, avFisso = null, avAnim = null, avPosa = '', avAttesa = null, avCiglia = null;
 

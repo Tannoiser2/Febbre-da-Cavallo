@@ -112,9 +112,12 @@ cavalli; **Fine** lo interrompe. Si può rivedere con **Rivedi la corsa** dalla 
 
 ## Il commentatore animato
 
-Sulla TV il commentatore è animato come il banditore di Mercante in Fiera: le pose con un'animazione (16 video di
-Kling scontornati, WebP animati trasparenti in `web/avatar/anim/`) si muovono, le altre usano l'animazione di una
-posa simile o restano ferme; quando non parla aspetta a braccia conserte, sbatte le ciglia e inclina la testa. Le
+Sulla TV il commentatore è animato come il banditore di Mercante in Fiera: 41 pose hanno un'animazione (video di
+Kling scontornati, WebP animati trasparenti in `web/avatar/anim/`, 10 fotogrammi al secondo avanti e indietro), le
+varianti quasi uguali (parla_b, attesa_occhi, pensieroso...) usano quella della posa simile; quando non parla aspetta
+a braccia conserte. Le 16 di Mercante vengono da lì; le altre 25 sono state fatte partendo da `kling/<posa>_verde.jpg`
+(`tools/verde_kling.py`, la posa su sfondo verde nella stessa posizione) con Kling 2.5 a 720p, 5 secondi, e scontornate
+con `tools/scontorna_kling.py video.mp4 web/avatar/anim/<posa>.webp`. Le
 animazioni si scaricano in sottofondo dopo l'avvio: finché non sono pronte si vede la posa ferma. È un'immagine
 della pagina sopra il gioco, messa dove Godot tiene il posto del commentatore.
 
@@ -123,7 +126,9 @@ della pagina sopra il gioco, messa dove Godot tiene il posto del commentatore.
 All'apertura la TV mostra una pagina a tutto schermo: a sinistra QR, codice e giocatori; a destra due fasce
 orizzontali, **la pista** (versione, lunghezza, corsie, tipo di curve, siepi, con l'**anteprima** vista dall'alto,
 **Un'altra pista** e le carte del mazzo) e **le regole della casa** (posta, corsa al dado o quiz, puntate, effetto
-multiplo, cavallo davanti, velocità) con **NUOVA CORSA!**. Ogni scelta è un'illustrazione da toccare (disegnate da
+multiplo, cavallo davanti, velocità, e i tasti schermo intero, voce, musica, effetti e ritratti) con a destra,
+uno sopra l'altro, **RIPRENDI LA CORSA** (se ce n'è una interrotta) e **NUOVA CORSA!**. Il titolo e la colonna dei
+tasti a sinistra compaiono solo durante la partita. Ogni scelta è un'illustrazione da toccare (disegnate da
 `tools/illustrazioni_menu.py`). Le **curve** si scelgono: a sorpresa, una da 180, due da 90, miste (90 e due da 45)
 o quattro da 45. La **posta** si sceglie tra i valori pronti oppure scrivendo la cifra (o con + e -).
 

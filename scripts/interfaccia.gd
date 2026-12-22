@@ -844,6 +844,11 @@ func usa_avatar_web(r) -> void:
 	avatar.self_modulate.a = 0.0
 
 func _process(_d: float) -> void:
+	# i tasti della pagina iniziale mostrano lo stesso stato di quelli della partita
+	if sala and sala.visible:
+		for c in _tasti_specchio:
+			if c[0].text != c[1].text:
+				c[0].text = c[1].text
 	if rete_web == null:
 		return
 	var xf := get_viewport().get_final_transform()
@@ -915,6 +920,7 @@ func _colonna(titolo: String, larghezza: float, sotto_titolo := false) -> VBoxCo
 	return v
 
 var _sala_righe: HBoxContainer
+var _tasti_specchio: Array = []
 
 func _crea_sala() -> void:
 	sala = ColorRect.new()
@@ -925,7 +931,7 @@ func _crea_sala() -> void:
 	move_child(sala, 0)
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
-	m.add_theme_constant_override("margin_left", 236)
+	m.add_theme_constant_override("margin_left", 24)
 	m.add_theme_constant_override("margin_right", 24)
 	m.add_theme_constant_override("margin_top", 24)
 	m.add_theme_constant_override("margin_bottom", 24)
@@ -934,7 +940,7 @@ func _crea_sala() -> void:
 	_sala_righe.add_theme_constant_override("separation", 18)
 	m.add_child(_sala_righe)
 	# ---- colonna 1: QR e giocatori
-	var a := _colonna("INQUADRA E GIOCA!", 400, true)
+	var a := _colonna("INQUADRA E GIOCA!", 460)
 	a.add_theme_constant_override("separation", 8)
 	sala_qr = TextureRect.new()
 	sala_qr.custom_minimum_size = Vector2(250, 250)
@@ -956,7 +962,7 @@ func _crea_sala() -> void:
 	a.add_child(sala_conteggio)
 	sala_giocatori = GridContainer.new()
 	sala_giocatori.columns = 2
-	sala_giocatori.custom_minimum_size = Vector2(380, 0)
+	sala_giocatori.custom_minimum_size = Vector2(440, 0)
 	sala_giocatori.add_theme_constant_override("h_separation", 6)
 	sala_giocatori.add_theme_constant_override("v_separation", 6)
 	a.add_child(sala_giocatori)
@@ -1022,25 +1028,36 @@ func _crea_sala() -> void:
 	var q2 := _riga(opz2)
 	_opzione_ill(q2, "libera", "Puntate", [["pile", false, "puntate_pile"], ["libere", true, "puntate_libere"]], false)
 	_opzione_ill(q2, "cattiva", "Effetto multiplo", [["no", false, "cattiva_no"], ["sì, cattiva", true, "cattiva_si"]], false)
-	var spinta := Control.new()
-	spinta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	q2.add_child(spinta)
-	sala_riprendi = bottone("RIPRENDI", 32, Color("#3d5a80"))
-	sala_riprendi.custom_minimum_size = Vector2(0, 100)
-	sala_riprendi.size_flags_vertical = Control.SIZE_SHRINK_END
-	sala_riprendi.visible = false
-	sala_riprendi.pressed.connect(func(): comando.emit("riprendi", null))
-	q2.add_child(sala_riprendi)
-	sala_parti = bottone("NUOVA CORSA!", 46, Color("#1d7a3a"))
-	sala_parti.custom_minimum_size = Vector2(0, 100)
-	sala_parti.size_flags_vertical = Control.SIZE_SHRINK_END
-	sala_parti.disabled = true
-	sala_parti.pressed.connect(func(): comando.emit("parti", null))
-	q2.add_child(sala_parti)
 	var q3 := _riga(opz2)
 	_opzione_ill(q3, "sorpasso", "Cavallo davanti", [["solo il primo", "primo", "sorpasso_primo"], ["tutta la fila", "corsia", "sorpasso_corsia"]], "primo")
 	_opzione_ill(q3, "velocita", "Velocità di gioco", [["lenta", 0.7, "velocita_lenta"], ["normale", 1.0, "velocita_normale"], ["veloce", 1.8, "velocita_veloce"]], 1.0)
 	_posta_a_scelta(q3)
+	# schermo e suoni: gli stessi tasti che durante la partita stanno in alto a sinistra
+	var q4 := _riga(opz2)
+	q4.add_theme_constant_override("separation", 10)
+	for coppia in [["Schermo intero", "schermo", null], ["Voce", "voce", bt_voce], ["Musica", "musica", bt_musica], ["Effetti", "effetti", bt_effetti], ["Ritratti", "disposizione", bt_dispo]]:
+		var b := bottone(coppia[0], 20, Color("#3d5a80"))
+		var cmd: String = coppia[1]
+		b.pressed.connect(func(): comando.emit(cmd, null))
+		q4.add_child(b)
+		if coppia[2] != null:
+			_tasti_specchio.append([b, coppia[2]])
+	# a destra, uno sopra l'altro: riprendi la corsa interrotta e nuova corsa
+	var colb := VBoxContainer.new()
+	colb.add_theme_constant_override("separation", 14)
+	colb.alignment = BoxContainer.ALIGNMENT_END
+	colb.custom_minimum_size = Vector2(300, 0)
+	fr.add_child(colb)
+	sala_riprendi = bottone("RIPRENDI LA CORSA", 30, Color("#3d5a80"))
+	sala_riprendi.custom_minimum_size = Vector2(0, 90)
+	sala_riprendi.visible = false
+	sala_riprendi.pressed.connect(func(): comando.emit("riprendi", null))
+	colb.add_child(sala_riprendi)
+	sala_parti = bottone("NUOVA CORSA!", 46, Color("#1d7a3a"))
+	sala_parti.custom_minimum_size = Vector2(0, 110)
+	sala_parti.disabled = true
+	sala_parti.pressed.connect(func(): comando.emit("parti", null))
+	colb.add_child(sala_parti)
 
 ## Una fascia orizzontale della pagina iniziale: titolo sopra, contenuto in riga
 func _fascia(dove: Control, titolo: String) -> HBoxContainer:
@@ -1480,7 +1497,9 @@ func mostra_sala(si: bool) -> void:
 	if si:
 		fumetto.visible = false
 	pannello_destra.visible = not si
-	titolo_img.visible = true
+	# nella pagina iniziale niente titolo e niente tasti a sinistra: c'è più spazio per i giocatori
+	titolo_img.visible = not si
+	comandi.visible = not si
 
 func imposta_qr(bits: String, n: int, codice: String, url: String) -> void:
 	sala_codice.text = codice
@@ -1507,6 +1526,7 @@ func aggiorna_sala(m: Motore) -> void:
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", stile(Color("#fff"), Color("#b0a090") if g["bot"] else Color("#d9a83a"), 12, 3, false))
 		p.custom_minimum_size = Vector2(186, 0)
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
 		var t := TextureRect.new()
