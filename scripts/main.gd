@@ -91,7 +91,7 @@ func _ready() -> void:
 func _aggiungi_bot() -> void:
 	_n_bot += 1
 	# gli stessi nomi, nello stesso ordine, dei Giochi di Natale (js/finti.js)
-	var nomi := ["Nonno Ugo", "Nonna Letizia", "Nonna Nanda", "Nonno Giacinto", "Zio Mimmo", "Zia Carla", "Cugino Leo",
+	var nomi := ["Nonno Ugo", "Nonna Letizia", "Nonna Nanda", "Nonno Giacinto", "Zio Mimmo", "Zia Carletta", "Cugino Leo",
 		"Marta", "Zio Gino", "Zia Rosa", "Tonino", "Lucia", "Nonna Pina", "Nonno Beppe", "Ciro", "Ada"]
 	var usati := {}
 	for g in m.giocatori:
