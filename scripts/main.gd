@@ -90,15 +90,16 @@ func _ready() -> void:
 
 func _aggiungi_bot() -> void:
 	_n_bot += 1
-	var nomi := ["Nonno Ugo", "Nonna Letizia", "Nonna Nanda", "Nonno Giacinto", "Zio Mimmo", "Zia Carletta",
-		"Zia Rosa", "Nonno Pino", "Zio Gigi", "Nonna Lina"]
+	# gli stessi nomi, nello stesso ordine, dei Giochi di Natale (js/finti.js)
+	var nomi := ["Nonno Ugo", "Nonna Letizia", "Nonna Nanda", "Nonno Giacinto", "Zio Mimmo", "Zia Carla", "Cugino Leo",
+		"Marta", "Zio Gino", "Zia Rosa", "Tonino", "Lucia", "Nonna Pina", "Nonno Beppe", "Ciro", "Ada"]
 	var usati := {}
 	for g in m.giocatori:
 		usati[g.get("base", g["nome"])] = true
 	var liberi := nomi.filter(func(n): return not usati.has(n))
 	if liberi.is_empty():
 		liberi = nomi
-	m.aggiungi_giocatore("bot%d" % _n_bot, liberi[randi() % liberi.size()], true)
+	m.aggiungi_giocatore("bot%d" % _n_bot, liberi[0], true)
 	ui.aggiorna_sala(m)
 	ui.aggiorna_giro(m)
 
